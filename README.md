@@ -20,3 +20,12 @@ Windows에서 run.bat을 실행한다. 이 PC에서는 기존 바탕화면 프�
 
 부스터, 감속, 가속 순서로 입력을 적용한다. 부스터와 회피 중에도 장애물에 부딪힌다. 기름과 경량화는 이동 시간과 대기에 곱셈 적용하며 경량화 재획득 시 5초로 갱신한다. 정비소 경량화는 다음 구간의 이동 후 대기만 15% 줄인다. 보호막은 화물·내구도 피해를 한 번 막는다.
 
+## 구현과 리소스
+
+- main.py는 입력과 게임 루프, game.py는 플레이어·진행·점수·정비, config.py는 구간·적재량·점수·음량 등 주요 수치, render.py는 화면을 담당한다. run.bat은 실행 옵션 전달과 기존 가상환경 사용을 지원한다.
+- patterns.py가 장애물 7패턴과 시간대별 차선 도달 가능성을 검사한다. 최대 적재량 기준으로 회피 경로를 찾지 못하면 생성이나 공격을 미룬다. enemy.py는 빨간 추격차, 차단 SUV, 약탈 픽업, 투척 화물차, 네 패턴의 최종 보스를 담당한다.
+- 일반 도로, 공사 구간, 최종 추격 구간은 도로 구조를 공유한다. 차선 경고, 방향지시등, 약탈 게이지, 보스 경고, 잔상, 보호막과 한국어 HUD가 게임 상태를 반영한다.
+- 기존 PNG 8개를 유지했다. 신규 PNG 17개는 enemy_chaser, enemy_blocker, enemy_thief, enemy_thrower, boss_truck, civilian_car, oil, item_cargo, item_repair, item_shield, item_lightweight, impact, boost, smoke, shield_effect, speed_line, warning_arrow이다. 차량은 제공 견본을 참조해 생성한 시트에서 분리했고 아이템과 효과는 제공 견본의 개별 도안에서 추출·가공했다. Pillow가 있는 개발 환경에서 python tools/build_art.py tools/vehicle_atlas.png 로 다시 만들 수 있다.
+- sound.py와 resources/audio 폴더에 WAV가 있다. 효과음은 select, engine, crash, box_drop, accelerate, brake, boost, dodge, pickup, repair, shield, enemy_spawn, warning, boss_warning, stage_clear, victory, game_over이다. 배경 음악은 menu, road, danger, boss_music이다. 모두 tools/build_audio.py에서 합성했다.
+- 최초 밸런스에서 적 경고 시간을 1.45초로 정했다. 무거운 차량도 경고를 인식하고 차선을 바꿀 시간을 주기 위해서다. 보스 이중 차단은 투척 후에도 2차선 이동 여유를 계산한다. 점수 등급, 가속 보너스, 아이템 빈도와 음량은 config.py에서 변경할 수 있다. 패턴별 배치와 적 움직임은 patterns.py와 enemy.py에서 조정한다.
+
