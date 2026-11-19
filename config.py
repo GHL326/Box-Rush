@@ -39,3 +39,10 @@ MUSIC_VOLUME, SFX_VOLUME, SHAKE = 28, 60, 4
 DEATH_SECONDS = 1.35
 
 # The road edges mark the outside of the truck, not lane centers.
+ROAD_MIN, ROAD_MAX = 213., 587.
+STEP = 1/120
+STEER_SPEED = (0, 360, 330, 300, 273, 246)
+DODGE_SPEED, DODGE_LENGTH = 680, .17
+ARRIVAL_TIME = 4.2
+LURE_LOCK, LURE_WARNING = .85, 1.15
+DEPOT_NAMES = ('Market Street', 'Work Tunnel', 'Dawn Depot')
