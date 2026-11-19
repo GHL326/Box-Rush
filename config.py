@@ -12,6 +12,11 @@ LANE_CHANGE_SECONDS = 0.2
 INVULNERABLE_SECONDS = 1.0
 # 0개는 충돌로 모든 상자를 잃은 상태. 1개와 같은 쿨타임을 사용한다.
 COOLDOWNS = {0: 0.4, 1: 0.4, 2: 0.5, 3: 0.6, 4: 0.7, 5: 0.85}
-STAGES = ((200.0, 1.5), (230.0, 1.4), (260.0, 1.3))
-OBSTACLE_SIZES = {"box": (48, 48), "barrier": (94, 94)}
-OBSTACLE_HITBOXES = {"box": (36, 40), "barrier": (82, 78)}
+INITIAL_HEALTH, MAX_BOXES = 3, 5
+INVULNERABLE, OIL_TIME, LIGHT_TIME = 1., 2., 5.
+BOOST_TIME, BOOST_CD, DODGE_CD, DODGE_TIME = 1.5, 8., 10., .11
+ACCEL, BRAKE, BOOST = 1.30, .65, 1.65
+# Fractions of full disc temperature per second.
+BRAKE_HEAT_RATE = .5
+BRAKE_COOL_RATE = 1 / 6
+BRAKE_UNLOCK_HEAT = .4
