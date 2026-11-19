@@ -27,3 +27,15 @@ SIZE = {'box':(48,48),'barrier':(94,94),'oil':(77,51),'civilian_car':(62,106)}
 HIT = {'box':(36,40),'barrier':(82,78),'oil':(64,35),'civilian_car':(47,88)}
 DAMAGE = {'box':(1,0),'barrier':(1,1),'civilian_car':(1,1),'chaser':(1,1),'blocker':(1,1),'thief':(1,0),'boss':(1,1)}
 ITEMS = ('cargo','repair','shield','lightweight')
+PATTERNS = ('single','double','zigzag','cross','mixed','chain','traffic')
+ENEMIES = ('chaser','blocker','thief','thrower')
+BOSS_PATTERNS = ('charge','double','volley','pursuit')
+SCORES = dict(box=100,avoid=10,enemy=50,near=20,clean=200,boss=300,hit=-30,accel=3)
+GRADES = ((2600,'S'),(2000,'A'),(1400,'B'),(700,'C'),(0,'D'))
+MUSIC_VOLUME, SFX_VOLUME, SHAKE = 28, 60, 4
+
+
+# 실패 연출 전용 시간. 실제 주행 시간과 분리한다.
+DEATH_SECONDS = 1.35
+
+# The road edges mark the outside of the truck, not lane centers.
