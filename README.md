@@ -29,3 +29,16 @@ Windows에서 run.bat을 실행한다. 이 PC에서는 기존 바탕화면 프�
 - sound.py와 resources/audio 폴더에 WAV가 있다. 효과음은 select, engine, crash, box_drop, accelerate, brake, boost, dodge, pickup, repair, shield, enemy_spawn, warning, boss_warning, stage_clear, victory, game_over이다. 배경 음악은 menu, road, danger, boss_music이다. 모두 tools/build_audio.py에서 합성했다.
 - 최초 밸런스에서 적 경고 시간을 1.45초로 정했다. 무거운 차량도 경고를 인식하고 차선을 바꿀 시간을 주기 위해서다. 보스 이중 차단은 투척 후에도 2차선 이동 여유를 계산한다. 점수 등급, 가속 보너스, 아이템 빈도와 음량은 config.py에서 변경할 수 있다. 패턴별 배치와 적 움직임은 patterns.py와 enemy.py에서 조정한다.
 
+## 테스트 모드
+
+프로젝트 폴더의 터미널에서 실행한다.
+
+~~~bat
+run.bat --stage 2 --enemy thief --seed 17 --debug
+run.bat --boss --god --debug
+run.bat --stage 3 --pattern cross --item shield --debug
+run.bat --test-mode
+~~~
+
+--debug는 FPS와 충돌 영역, 적 상태를 표시한다. --god는 피해 면제이며 --test-mode는 구간 시간을 3초로 압축한다. 지정 가능한 이름은 run.bat --help에서 확인할 수 있다. 빠른 모드의 보스 구간은 1초이므로 보스 패턴 검증에는 --boss를 사용한다.
+
