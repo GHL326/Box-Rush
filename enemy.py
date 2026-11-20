@@ -17,3 +17,7 @@ class Enemy:
         self.steal = 0.
         self.start_x = self.x
 
+    def phase(self,name,seconds):
+        self.state,self.timer = name,seconds
+        self.start_x = self.x
+
