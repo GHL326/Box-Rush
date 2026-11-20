@@ -21,3 +21,8 @@ class Enemy:
         self.state,self.timer = name,seconds
         self.start_x = self.x
 
+    def target_positions(self):
+        if self.lock_x is not None and self.attack in ('chaser','charge','pursuit','blocker'):
+            return [self.lock_x]
+        return [LANES[lane] for lane in self.targets]
+
