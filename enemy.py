@@ -2,3 +2,18 @@
 from config import *
 from patterns import Object
 
+class Enemy:
+    def __init__(self,kind,lane):
+        self.kind,self.lane = kind,lane
+        self.state,self.timer = 'SPAWN',.55
+        self.x,self.y = LANES[lane], (20 if kind in ('thief','chaser') else 680)
+        self.targets = []
+        self.lock_x = None
+        self.lure = self.lure_armed = False
+        self.attack = 'charge'
+        self.round = 0
+        self.hit = False
+        self.ever_hit = False
+        self.steal = 0.
+        self.start_x = self.x
+
