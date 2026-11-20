@@ -26,3 +26,12 @@ class Enemy:
             return [self.lock_x]
         return [LANES[lane] for lane in self.targets]
 
+    def warnings(self):
+        if self.state not in ('WARNING','ATTACK'):
+            return []
+        t = max(0,self.timer) if self.state=='WARNING' else 0
+        radius=66 if self.kind=='boss' else 51
+        interval=1.7 if self.attack=='volley' else 0
+        return [(max(0,t-.20)+i*interval,t+1.0+i*interval,x-radius,x+radius)
+                for i,x in enumerate(self.target_positions())]
+
