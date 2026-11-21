@@ -87,6 +87,14 @@ class Game:
         self.reset()
 
     def reset(self):
+        self.run_seed=new_seed() if self.seed is None else self.seed & ((1<<25)-1)
+        self.rng=random.Random(self.run_seed)
+        # The renderer uses elapsed time only and never consumes the route RNG.
+        self.job=0
+        self.start_boxes=3
+        self.first_box=False
+        self.job_ok=False
+        self.route_input=''
         self.route_error=''
         self.part_pick=0
         self.arrival=0.
