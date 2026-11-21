@@ -156,44 +156,16 @@ class Game:
             self._step(step)
             remaining_dt -= step
 
-    def _step(self, dt):
-        speed, interval = STAGES[self.stage - 1]
-        self.player.update(dt)
-        self.elapsed = min(self.stage_seconds, self.elapsed + dt)
-        self.scroll = (self.scroll + speed * dt) % HEIGHT
-        self.spawn_elapsed += dt
-        for obstacle in self.obstacles:
-            obstacle.y -= speed * dt
-        if self.spawn_elapsed + 1e-9 >= interval:
-            self.spawn_elapsed -= interval
-            self.spawn_obstacle()
-        survivors = []
-        for obstacle in self.obstacles:
-            if obstacle.collides(self.player):
-                self.player.hit()
-                # 접촉한 장애물은 제거해 무적 종료 후 중복 피격을 막는다.
-            elif obstacle.y + OBSTACLE_SIZES[obstacle.kind][1] / 2 >= 0:
-                survivors.append(obstacle)
-        self.obstacles = survivors
-        if self.player.health == 0:
-            self.success = False
-            self.reason = "차량 내구도가 모두 소진되었습니다."
-            self.state = "result"
-        elif self.remaining <= 1e-8:
-            self.finish_stage()
+    def start_lure(self):
+        self.lure_status='approach'
+        barrier=Object('barrier',1,515,.34,offset=self.player.x-400,lure=True)
+        barrier.offset=max(236.,min(564.,barrier.x))-400
+        chaser=Enemy('chaser',self.player.lane)
+        chaser.x=barrier.x
+        chaser.lure=True
+        chaser.lure_x=barrier.x
+        chaser.phase('SEARCH',LURE_LOCK)
+        self.objects.append(barrier)
+        self.enemies.append(chaser)
+        self.message,self.message_time='Wait for LOCKED, then steer away.',2.5
 
-    def finish_stage(self):
-        if self.state != "play":
-            return
-        self.elapsed = self.stage_seconds
-        self.last_boxes = self.player.boxes
-        self.last_points = self.last_boxes * POINTS_PER_BOX
-        self.score += self.last_points
-        self.history.append((self.stage, self.last_boxes, self.last_points))
-        self.obstacles.clear()
-        self.player.move_left = self.player.cooldown = self.player.invulnerable = 0.0
-        self.player.x = LANES[self.player.lane]
-        self.state = "stage_end"
-        if self.stage == len(STAGES):
-            self.success = self.score >= TARGET_SCORE
-            self.reason = "목표 점수 200점을 달성했습니다!" if self.success else "배송을 마쳤지만 목표 점수에 도달하지 못했습니다."
