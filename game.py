@@ -123,6 +123,14 @@ class Game:
         self.last_pattern=''
         self.boss=False
         self.stage_hits=self.hits
+        self.boss_hits=self.hits
+        p=self.player
+        p.x=LANES[1]
+        p.lane=1
+        p.vx=p.dodge_left=p.oil=p.boost=p.invulnerable=0.
+        p.dodge=False
+        self.braking=False
+        self.travel=1.
     def service_available(self):
         p=self.player
         return (p.health<3,p.boxes<5,not p.shield,True)
