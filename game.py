@@ -103,6 +103,9 @@ class Game:
         self.last_points = 0
 
     @property
+    def duration(self):
+        return 25. if self.practice else 3. if self.quick else DURATION[self.stage-1]
+    @property
     def remaining(self):
         return max(0,self.duration-self.elapsed)
     @property
