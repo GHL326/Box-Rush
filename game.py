@@ -145,16 +145,27 @@ class Game:
         if lanes:
             self.obstacles.append(Obstacle(self.rng.choice(lanes), kind, y))
 
-    def update(self, dt):
-        if self.state != "play" or not math.isfinite(dt) or dt <= 0:
-            return
-        # 긴 프레임에서도 충돌을 건너뛰지 않도록 시간을 작은 단위로 나눈다.
-        # dt를 버리지 않으므로 정상 플레이는 실제 경과 시간으로 30초이다.
-        remaining_dt = min(dt, self.remaining)
-        while remaining_dt > 1e-10 and self.state == "play":
-            step = min(remaining_dt, 1 / 120)
-            self._step(step)
-            remaining_dt -= step
+    def update(self,dt):
+        if not math.isfinite(dt) or dt<=0:return
+        if self.state=='title':
+            self.title_time+=dt
+        elif self.state=='dying':
+            self.death_time=min(DEATH_SECONDS,self.death_time+dt)
+            if self.death_time>=DEATH_SECONDS:self.finish(False)
+        elif self.state=='arriving':
+            before=self.arrival
+            self.arrival+=dt
+            for i in range(self.player.boxes):
+                handoff=2.50+i*.26
+                if before<handoff<=self.arrival:self.emit('delivery_drop')
+            if self.arrival>=ARRIVAL_TIME:self.show_result()
+        if self.state=='play':
+            self.time_bank+=dt
+            ticks=int((self.time_bank+1e-10)/STEP)
+            self.time_bank-=ticks*STEP
+            for _ in range(ticks):
+                if self.state!='play':break
+                self.step(STEP)
 
     def start_lure(self):
         self.lure_status='approach'
