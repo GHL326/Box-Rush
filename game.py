@@ -106,6 +106,9 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
+    def change(self,state):
+        self.held.clear()
+        self.state=state
     def start(self):
         self.change('play')
         self.elapsed=self.scroll=0.
