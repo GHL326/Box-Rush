@@ -174,6 +174,31 @@ class Game:
             return True
         boxes,hp=DAMAGE[k]
         p.health=max(0,p.health-hp)
+        if boxes and p.cargo_net:
+            p.cargo_net=False
+            boxes=0
+            self.message,self.message_time='Net saved your boxes!',1.5
+            self.emit('net_snap')
+        if boxes and self.first_box and boxes>=p.boxes:
+            self.first_box=False
+        p.boxes=max(0,p.boxes-boxes)
+        self.score+=SCORES['hit']
+        self.combo=0
+        self.hits+=1
+        if not p.health or not p.boxes:
+            # 주행 결과는 지금 확정하고 다음 1.35초는 연출 시계만 진행한다.
+            self.death_kind='wreck' if not p.health else 'cargo'
+            thief=next((e for e in self.enemies if e.kind=='thief' and e.state=='ATTACK'),None)
+            self.loss_direction=-1 if k=='thief' and thief and thief.x<p.x else 1
+            self.death_time=0.
+            self.effects.clear()
+            self.change('dying')
+            self.emit('crash' if self.death_kind=='wreck' else 'box_drop')
+        else:
+            self.effects.extend([['impact',p.x,PLAYER_Y,.3],['box',p.x,PLAYER_Y,.5]])
+            self.emit('crash')
+            if boxes:self.emit('box_drop')
+        return True
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
