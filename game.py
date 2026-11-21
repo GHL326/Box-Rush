@@ -127,24 +127,15 @@ class Game:
         elif self.state == "result" and key == "r":
             self.reset()
 
-    def start_stage(self):
-        self.player = Player(boxes=self.selected, health=self.player.health)
-        self.elapsed = 0.0
-        self.spawn_elapsed = 0.0
-        self.scroll = 0.0
-        self.obstacles.clear()
-        self.state = "play"
-
-    def spawn_obstacle(self):
-        kind = self.rng.choice(tuple(OBSTACLE_SIZES))
-        y = HEIGHT + OBSTACLE_SIZES[kind][1] / 2
-        # 같은 차선의 생성 영역이 비어 있는 경우에만 한 개 생성한다.
-        lanes = [lane for lane in range(3) if all(
-            o.lane != lane or abs(o.y - y) > (OBSTACLE_SIZES[o.kind][1] + OBSTACLE_SIZES[kind][1]) / 2 + 24
-            for o in self.obstacles)]
-        if lanes:
-            self.obstacles.append(Obstacle(self.rng.choice(lanes), kind, y))
-
+    def safe(self,extra,ignore=None):
+        objects=[*self.objects,*extra]
+        for index, candidate in enumerate(extra):
+            others=[*self.objects,*extra[:index]]
+            if not all(candidate.has_clearance(other,self.speed,BOOST) for other in others):
+                return False
+        windows=[w for o in objects for w in o.windows(self.speed*self.travel)]
+        windows.extend(w for e in self.enemies if e is not ignore for w in e.warnings())
+        return reachable(self.player,windows)
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
