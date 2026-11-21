@@ -147,6 +147,16 @@ class Game:
     def spawn_enemy(self,kind):
         self.enemies.append(Enemy(kind,self.rng.randrange(3)))
         if kind!='boss':self.emit('enemy_spawn')
+    def pickup(self,k):
+        p=self.player
+        if k=='cargo': p.boxes=min(5,p.boxes+1)
+        if k=='repair': p.health=min(3,p.health+1)
+        if k=='shield': p.shield=True
+        if k=='lightweight': p.light=LIGHT_TIME
+        self.emit('repair' if k=='repair' else 'pickup')
+        self.message=dict(cargo='Box added',repair='Truck fixed',shield='Shield on',lightweight='Light load: 5s')[k]
+        self.message_time=1.2
+        self.effects.append(['pickup',p.x,PLAYER_Y,.4])
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
