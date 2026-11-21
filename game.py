@@ -199,6 +199,32 @@ class Game:
             self.emit('crash')
             if boxes:self.emit('box_drop')
         return True
+    def scatter_obstacle(self, obstacle):
+        """Enemy contact removes the hazard. Debris cannot hurt or grant points."""
+        if obstacle.kind not in ('box','barrier','civilian_car'):
+            return False
+        width,height=HIT[obstacle.kind]
+        for enemy in self.enemies:
+            if enemy.state=='EXIT':
+                continue
+            car_width,car_height=(82,142) if enemy.kind=='boss' else (56,98)
+            dx,dy=obstacle.x-enemy.x,obstacle.y-enemy.y
+            if abs(dx)>=(width+car_width)/2 or abs(dy)>=(height+car_height)/2:
+                continue
+            direction=(-1 if obstacle.x<LANES[1] else 1 if obstacle.x>LANES[1]
+                       else -1 if dx<0 else 1)
+            self.debris.append(Debris(obstacle.kind,obstacle.x,obstacle.y,direction,1 if dy>=0 else -1))
+            self.emit('enemy_box_hit' if obstacle.kind=='box' else 'enemy_metal_hit')
+            if obstacle.lure and enemy.lure and enemy.state=='ATTACK' and enemy.lure_armed and not enemy.hit and abs(self.player.x-enemy.lock_x)>=75:
+                self.lure_status='hit'
+                self.chase_break=3.7
+                self.next_enemy=max(self.next_enemy,self.chase_break)
+                self.message,self.message_time='Chaser shaken off!',1.8
+                enemy.phase('EXIT',.85)
+                self.emit('chaser_fade')
+            return True
+        return False
+
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
