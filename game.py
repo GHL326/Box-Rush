@@ -169,3 +169,14 @@ class Game:
         self.enemies.append(chaser)
         self.message,self.message_time='Wait for LOCKED, then steer away.',2.5
 
+    def step(self,dt):
+        p=self.player
+        self.total+=dt
+        self.elapsed+=dt
+        p.step(dt,int('right' in self.held)-int('left' in self.held))
+        was_locked, was_braking = p.brake_locked, self.braking
+        self.braking = p.update_brake('down' in self.held, dt)
+        if p.brake_locked and not was_locked:
+            self.emit('brake_hot')
+        elif self.braking and not was_braking:
+            self.emit('brake')
