@@ -106,6 +106,15 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
+    def accept_code(self):
+        try:
+            seed,job,boxes=decode(self.route_input)
+        except ValueError as error:
+            self.route_error=str(error)
+            return
+        self.reset()
+        self.begin_run(seed,job,boxes)
+
     def begin_run(self,seed,job,boxes):
         self.run_seed,self.job,self.start_boxes=seed,job,boxes
         self.rng.seed(seed)
