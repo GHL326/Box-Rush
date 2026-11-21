@@ -106,6 +106,15 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
+    def start(self):
+        self.change('play')
+        self.elapsed=self.scroll=0.
+        self.objects.clear()
+        self.effects.clear()
+        self.debris.clear()
+        self.enemies.clear()
+        self.spawn=9. if self.stage==2 and not self.quick else 1.
+        self.next_enemy=10. if self.stage==2 and not self.quick else 3.5
     def service_available(self):
         p=self.player
         return (p.health<3,p.boxes<5,not p.shield,True)
