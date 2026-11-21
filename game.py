@@ -157,6 +157,23 @@ class Game:
         self.message=dict(cargo='Box added',repair='Truck fixed',shield='Shield on',lightweight='Light load: 5s')[k]
         self.message_time=1.2
         self.effects.append(['pickup',p.x,PLAYER_Y,.4])
+    def damage(self,k):
+        p=self.player
+        if self.state!='play' or self.god or p.invulnerable: return False
+        if k=='oil':
+            self.hits+=1
+            self.score+=SCORES['hit']
+            p.oil=OIL_TIME*(.45 if p.part==0 else 1.)
+            self.combo=0
+            self.emit('brake')
+            return True
+        p.invulnerable=INVULNERABLE
+        if p.shield:
+            p.shield=False
+            self.emit('shield')
+            return True
+        boxes,hp=DAMAGE[k]
+        p.health=max(0,p.health-hp)
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
