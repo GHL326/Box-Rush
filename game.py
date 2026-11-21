@@ -107,6 +107,9 @@ class Game:
         return max(0.0, self.stage_seconds - self.elapsed)
 
     @property
+    def speed(self):
+        return SPEED[self.stage-1]
+    @property
     def grade(self):
         return next((letter for v,letter in GRADES if self.score>=v),'D')
     @property
