@@ -106,6 +106,15 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
+    def retry(self):
+        seed,job,boxes=self.run_seed,self.job,self.start_boxes
+        practice=self.practice
+        self.reset()
+        if practice:
+            self.start_practice()
+        else:
+            self.begin_run(seed,job,boxes)
+
     def start_practice(self):
         self.practice=True
         self.run_seed=828
