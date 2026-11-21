@@ -144,6 +144,9 @@ class Game:
                 self.last_pattern=name
                 return True
         return False
+    def spawn_enemy(self,kind):
+        self.enemies.append(Enemy(kind,self.rng.randrange(3)))
+        if kind!='boss':self.emit('enemy_spawn')
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
