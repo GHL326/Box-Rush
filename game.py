@@ -87,6 +87,13 @@ class Game:
         self.reset()
 
     def reset(self):
+        self.route_error=''
+        self.part_pick=0
+        self.arrival=0.
+        self.practice=False
+        self.lure_status=''
+        self.chase_break=0.
+        self.time_bank=0.
         self.boss_signal=False
         self.state='title'
         self.stage,self.selected,self.choice=1,3,0
