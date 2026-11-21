@@ -87,14 +87,12 @@ class Game:
         self.reset()
 
     def reset(self):
-        self.state = "title"
-        self.stage = 1
-        self.selected = 3
-        self.score = 0
-        self.elapsed = 0.0
-        self.spawn_elapsed = 0.0
-        self.scroll = 0.0
-        self.player = Player()
+        self.boss_signal=False
+        self.state='title'
+        self.stage,self.selected,self.choice=1,3,0
+        self.score=self.avoids=self.escapes=self.combo=self.best=self.hits=0
+        self.total=self.scroll=self.elapsed=self.acc_points=0.
+        self.player=Player()
         self.held=set()
         self.events=[]
         self.effects=[]
@@ -109,6 +107,7 @@ class Game:
         self.death_kind=None
         self.loss_direction=1
         self.death_time=0.
+        self.title_time=0.
         self.success=False
         self.boss=False
         self.message=''
