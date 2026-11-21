@@ -136,6 +136,97 @@ class Game:
         if state=='arriving':
             if key=='enter':self.show_result()
             return
+        if state=='code':
+            if key=='esc':self.change('title')
+            elif key=='enter':self.accept_code()
+            return
+        if state in ('title','result'):
+            size=3 if state=='title' else 2
+            if key in ('up','down','left','right'):
+                self.menu_index=(self.menu_index+(1 if key in ('down','right') else -1))%size
+                self.emit('select')
+            elif key=='r' and state=='result':
+                self.retry()
+            elif key=='enter':
+                if state=='title':
+                    if self.menu_index==2:self.quit_requested=True
+                    elif self.menu_index==1:
+                        self.route_input=self.route_error=''
+                        self.change('code')
+                    else:self.change('jobs')
+                elif self.menu_index:self.reset()
+                else:self.retry()
+                self.emit('select')
+            return
+        if state=='jobs':
+            if key=='esc':self.change('title')
+            elif key in ('up','down','left','right'):
+                self.job=(self.job+(1 if key in ('down','right') else -1))%len(JOBS)
+                self.emit('select')
+            elif key=='enter':
+                boxes=JOBS[self.job][2]
+                if boxes:self.begin_run(self.run_seed,self.job,boxes)
+                else:self.change('select')
+                self.emit('select')
+            return
+        if state=='parts':
+            if key in ('up','down','left','right'):
+                self.part_pick=1-self.part_pick
+                self.emit('select')
+            elif key=='enter':
+                p.part=self.part_pick
+                p.cargo_net=p.part==1
+                self.stage+=1
+                self.start()
+                self.emit('repair')
+            elif key=='esc':self.change('serviced')
+            return
+        if key=='esc':
+            self.previous=state
+            self.pause_index=0
+            self.change('pause')
+            return
+        if self.state=='play':
+            if key=='down' and not p.brake_locked:
+                p.brake_needs_press=False
+            elif key in ('left','right'):
+                emergency='shift' in self.held
+                if p.move(-1 if key=='left' else 1,emergency) and emergency:
+                    self.emit('dodge')
+                    self.effects.append(['ghost',p.x,PLAYER_Y,.3])
+            elif key=='shift' and ('left' in self.held or 'right' in self.held):
+                direction=int('right' in self.held)-int('left' in self.held)
+                if direction and p.move(direction,True):self.emit('dodge')
+            elif key=='space' and not p.boost_cd:
+                p.boost,p.boost_cd=BOOST_TIME,BOOST_CD
+                self.emit('boost')
+            return
+        if key in ('up','down') and self.state in ('select','shop'):
+            d=1 if key=='up' else -1
+            if self.state=='select':
+                self.selected=max(1,min(5,self.selected+d))
+            else:
+                self.choice=(self.choice-d)%4
+            self.emit('select')
+        if key=='enter':
+            self.emit('select')
+            if self.state=='select':
+                self.begin_run(self.run_seed,self.job,self.selected)
+            elif self.state=='clear': self.change('shop')
+            elif self.state=='shop' and self.service_available()[self.choice]:
+                p.shop=self.choice==3
+                if self.choice==0:
+                    p.health+=1
+                    self.emit('repair_start')
+                if self.choice==1: p.boxes=min(5,p.boxes+2)
+                if self.choice==2: p.shield=True
+                self.emit('repair')
+                self.change('serviced')
+            elif self.state=='serviced':
+                if self.stage==1 and p.part<0:self.change('parts')
+                else:
+                    self.stage+=1
+                    self.start()
     def safe(self,extra,ignore=None):
         objects=[*self.objects,*extra]
         for index, candidate in enumerate(extra):
