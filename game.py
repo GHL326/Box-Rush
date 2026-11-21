@@ -241,6 +241,10 @@ class Game:
             self.emit('game_over')
             self.show_result()
 
+    def show_result(self):
+        self.menu_index=0
+        self.change('result')
+
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
