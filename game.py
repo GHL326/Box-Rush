@@ -106,27 +106,36 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
-    def command(self, key):
-        if self.state == "title" and key == "enter":
-            self.state = "select"
-        elif self.state == "select":
-            if key == "up":
-                self.selected = min(5, self.selected + 1)
-            elif key == "down":
-                self.selected = max(1, self.selected - 1)
-            elif key == "enter":
-                self.start_stage()
-        elif self.state == "play" and key in ("left", "right"):
-            self.player.move(-1 if key == "left" else 1)
-        elif self.state == "stage_end" and key == "enter":
-            if self.stage == len(STAGES):
-                self.state = "result"
-            else:
-                self.stage += 1
-                self.state = "select"
-        elif self.state == "result" and key == "r":
-            self.reset()
-
+    def command(self,key):
+        p=self.player
+        state=self.state
+        if state=='dying':
+            return
+        if state in ('rules','confirm'):
+            if state=='rules':
+                if key in ('enter','esc'):self.change('pause')
+            elif key in ('up','down','left','right'):
+                self.confirm_index=1-self.confirm_index
+                self.emit('select')
+            elif key=='esc' or (key=='enter' and self.confirm_index==0):
+                self.change('pause')
+            elif key=='enter':
+                if self.pause_index==2:self.reset()
+                else:self.quit_requested=True
+            return
+        if state=='pause':
+            if key in ('up','down'):
+                self.pause_index=(self.pause_index+(1 if key=='down' else -1))%4
+                self.emit('select')
+            elif key=='esc' or (key=='enter' and self.pause_index==0):
+                self.change(self.previous)
+            elif key=='enter':
+                self.confirm_index=0
+                self.change('rules' if self.pause_index==1 else 'confirm')
+            return
+        if state=='arriving':
+            if key=='enter':self.show_result()
+            return
     def safe(self,extra,ignore=None):
         objects=[*self.objects,*extra]
         for index, candidate in enumerate(extra):
