@@ -115,6 +115,14 @@ class Game:
         self.enemies.clear()
         self.spawn=9. if self.stage==2 and not self.quick else 1.
         self.next_enemy=10. if self.stage==2 and not self.quick else 3.5
+        self.chase_break=0.
+        self.lure_status=''
+        self.boss_signal=False
+        self.time_bank=0.
+        self.next_item=self.duration/(ITEM_COUNT+1)
+        self.last_pattern=''
+        self.boss=False
+        self.stage_hits=self.hits
     def service_available(self):
         p=self.player
         return (p.health<3,p.boxes<5,not p.shield,True)
