@@ -192,3 +192,22 @@ class Game:
         self.effects=[fx for fx in self.effects if fx[3]>0]
         for obstacle in self.debris:
             obstacle.age+=dt
+        self.debris=[obstacle for obstacle in self.debris if obstacle.age<DEBRIS_TIME]
+        if self.stage==2 and not self.quick and not self.lure_status and self.elapsed>=3.4:
+            self.start_lure()
+        self.chase_break=max(0.,self.chase_break-dt)
+        boss_time=min(BOSS_TIME,self.duration/3)
+        if self.stage==3 and self.remaining<=boss_time+1.2 and not self.boss_signal:
+            self.boss_signal=True
+            self.emit('boss_warning')
+        if self.stage==3 and self.remaining<=boss_time and not self.boss:
+            self.boss=True
+            self.boss_hits=self.hits
+            self.enemies.clear()
+            self.spawn_enemy('boss')
+        if p.dodge:
+            self.ghost_timer-=dt
+            if self.ghost_timer<=0:
+                self.effects.append(['ghost',p.x,PLAYER_Y,.22])
+                self.ghost_timer=.035
+        else:self.ghost_timer=0.
