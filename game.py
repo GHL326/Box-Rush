@@ -106,6 +106,8 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
+    def emit(self,name):
+        self.events.append(name)
     def change(self,state):
         self.held.clear()
         self.state=state
