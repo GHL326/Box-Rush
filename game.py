@@ -106,6 +106,9 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
+    def service_available(self):
+        p=self.player
+        return (p.health<3,p.boxes<5,not p.shield,True)
     def command(self,key):
         p=self.player
         state=self.state
