@@ -225,6 +225,9 @@ class Game:
             return True
         return False
 
+    def evade_enemy(self):
+        self.escapes+=1
+        self.score+=SCORES['enemy']
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
