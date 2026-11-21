@@ -136,6 +136,14 @@ class Game:
         windows=[w for o in objects for w in o.windows(self.speed*self.travel)]
         windows.extend(w for e in self.enemies if e is not ignore for w in e.warnings())
         return reachable(self.player,windows)
+    def spawn_pattern(self,name):
+        for _ in range(3):
+            candidates=pattern(name,self.rng,self.speed)
+            if self.safe(candidates):
+                self.objects.extend(candidates)
+                self.last_pattern=name
+                return True
+        return False
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
