@@ -228,6 +228,19 @@ class Game:
     def evade_enemy(self):
         self.escapes+=1
         self.score+=SCORES['enemy']
+    def finish(self,won):
+        self.success=won
+        self.job_ok=won and (self.job==1 and self.first_box or self.job==2 and self.player.boxes>=3)
+        if won:
+            self.score+=self.player.boxes*SCORES['box']
+            if self.hits==self.boss_hits:self.score+=SCORES['boss']
+            self.emit('victory')
+            self.change('arriving')
+            self.arrival=0.
+        else:
+            self.emit('game_over')
+            self.show_result()
+
     def update(self,dt):
         if not math.isfinite(dt) or dt<=0:return
         if self.state=='title':
