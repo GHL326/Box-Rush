@@ -106,6 +106,10 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
+    @property
+    def tunnel(self):
+        return self.stage==2 and 2<=self.elapsed<self.duration-3
+
     def accept_code(self):
         try:
             seed,job,boxes=decode(self.route_input)
