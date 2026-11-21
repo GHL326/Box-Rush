@@ -211,3 +211,78 @@ class Game:
                 self.effects.append(['ghost',p.x,PLAYER_Y,.22])
                 self.ghost_timer=.035
         else:self.ghost_timer=0.
+        self.spawn-=dt
+        if self.spawn<=0:
+            complex_rate=DOUBLE[self.stage-1]
+            name='single'
+            if self.rng.random()<complex_rate: name='double'
+            elif self.rng.random()<complex_rate+.12:
+                name=self.rng.choice([s for s in PATTERNS[2:] if s!=self.last_pattern])
+            if self.last_pattern!='edge' and self.rng.random()<.28:
+                name='edge'
+            if not self.spawn_pattern(name) and name!='single':
+                self.spawn_pattern('single')
+            self.spawn=INTERVAL[self.stage-1]*self.rng.uniform(.90,1.13)*(3 if self.boss else 1)
+        self.next_enemy-=dt
+        if self.next_enemy<=0 and not self.chase_break and not self.boss and len(self.enemies)<(2 if self.stage==3 else 1):
+            kinds=['blocker'] if self.stage==1 else ['blocker','chaser','thief']*(3 if self.stage==2 else 1)+['thrower']
+            if self.stage>1 and p.boxes>=4: kinds=kinds+['thief']
+            self.spawn_enemy(self.rng.choice(kinds))
+            self.next_enemy=ENEMY_INTERVAL[self.stage-1]
+        if self.elapsed>=self.next_item and self.next_item<self.duration-.01:
+            slots=[across_road('cargo',self.rng.uniform(ROAD_MIN+12,ROAD_MAX-12),650) for _ in range(5)]
+            open_slots=[slot for slot in slots if all(slot.has_clearance(o,self.speed,BOOST) for o in self.objects)]
+            if open_slots:
+                item=self.rng.choice(open_slots)
+                item.kind=self.rng.choice(ITEMS)
+                self.objects.append(item)
+                self.next_item+=self.duration/(ITEM_COUNT+1)
+        for e in self.enemies[:]:
+            if e.step(self,dt):
+                self.enemies.remove(e)
+                if not e.ever_hit and not e.hit: self.evade_enemy()
+            if self.state!='play': return
+        for o in self.objects[:]:
+            o.y-=self.speed*self.travel*o.rate*dt
+            if o.kind=='civilian_car':
+                if o.target>=0:
+                    o.blink-=dt
+                    if o.blink<=0: o.lane,o.target,o.offset=o.target,-1,o.target_offset
+                elif not o.switched and o.y<530:
+                    o.switched=True
+                    directions=[d for d in (-1,1) if ROAD_MIN+5<=o.x+d*90<=ROAD_MAX-5]
+                    dest=o.x+self.rng.choice(directions)*self.rng.uniform(70,90)
+                    o.target=min(range(len(LANES)),key=lambda i:abs(LANES[i]-dest))
+                    o.target_offset=dest-LANES[o.target]
+                    o.blink=.9
+                    if not self.safe([]) or any(not o.has_clearance(other,self.speed,BOOST) for other in self.objects):
+                        o.target=-1
+            dx,dy=abs(o.x-p.x),abs(o.y-PLAYER_Y)
+            w,h=HIT.get(o.kind,(40,40))
+            w,h=(w+PLAYER_HITBOX[0])/2,(h+PLAYER_HITBOX[1])/2
+            if dx<w and dy<h:
+                self.objects.remove(o)
+                if o.kind in ITEMS: self.pickup(o.kind)
+                else: self.damage(o.kind)
+                if self.state!='play': return
+            elif self.scatter_obstacle(o):
+                self.objects.remove(o)
+            elif o.y < PLAYER_Y-h and o.kind not in ITEMS:
+                if not getattr(o,'scored',False):
+                    o.scored=True
+                    self.avoids+=1
+                    self.combo+=1
+                    self.best=max(self.best,self.combo)
+                    self.score+=SCORES['avoid']+SCORES['near']*o.near
+                    if o.near:self.emit('near_miss')
+                if o.y<-100: self.objects.remove(o)
+            elif dy<h and dx<w+20: o.near=True
+            elif o.y<-100: self.objects.remove(o)
+        if self.remaining<1e-8:
+            if self.hits==self.stage_hits: self.score+=SCORES['clean']
+            if self.practice:self.show_result()
+            elif self.stage==3: self.finish(True)
+            else:
+                self.change('clear')
+                self.emit('stage_clear')
+
