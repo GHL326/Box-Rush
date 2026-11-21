@@ -95,8 +95,13 @@ class Game:
         self.spawn_elapsed = 0.0
         self.scroll = 0.0
         self.player = Player()
-        self.obstacles = []
-        self.history = []
+        self.held=set()
+        self.events=[]
+        self.effects=[]
+        self.debris=[]
+        self.ghost_timer=0.
+        self.objects=[]
+        self.enemies=[]
         self.success=False
         self.boss=False
         self.message=''
