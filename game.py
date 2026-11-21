@@ -180,3 +180,15 @@ class Game:
             self.emit('brake_hot')
         elif self.braking and not was_braking:
             self.emit('brake')
+        accelerating='up' in self.held and not self.braking and not p.boost
+        self.travel=BOOST if p.boost else BRAKE if self.braking else ACCEL if accelerating else 1.
+        if accelerating:
+            self.acc_points+=dt*SCORES['accel']
+            self.score+=int(self.acc_points)
+            self.acc_points%=1
+        self.scroll=(self.scroll+dt*self.speed*self.travel)%4200
+        self.message_time=max(0,self.message_time-dt)
+        for fx in self.effects: fx[3]-=dt
+        self.effects=[fx for fx in self.effects if fx[3]>0]
+        for obstacle in self.debris:
+            obstacle.age+=dt
