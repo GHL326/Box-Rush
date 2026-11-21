@@ -107,6 +107,9 @@ class Game:
         return max(0.0, self.stage_seconds - self.elapsed)
 
     @property
+    def grade(self):
+        return next((letter for v,letter in GRADES if self.score>=v),'D')
+    @property
     def route_code(self):
         return encode(self.run_seed,self.job,self.start_boxes)
 
