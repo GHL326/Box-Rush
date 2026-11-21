@@ -97,10 +97,13 @@ class Game:
         self.player = Player()
         self.obstacles = []
         self.history = []
-        self.success = False
-        self.reason = ""
-        self.last_boxes = 0
-        self.last_points = 0
+        self.success=False
+        self.boss=False
+        self.message=''
+        self.message_time=0.
+        self.travel=1.
+        self.braking=False
+        self.debug=getattr(self,'debug',False)
 
     @property
     def duration(self):
