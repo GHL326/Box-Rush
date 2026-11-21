@@ -104,8 +104,7 @@ class Game:
 
     @property
     def remaining(self):
-        return max(0.0, self.stage_seconds - self.elapsed)
-
+        return max(0,self.duration-self.elapsed)
     @property
     def speed(self):
         return SPEED[self.stage-1]
