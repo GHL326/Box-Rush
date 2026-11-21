@@ -106,6 +106,14 @@ class Game:
     def remaining(self):
         return max(0.0, self.stage_seconds - self.elapsed)
 
+    def start_practice(self):
+        self.practice=True
+        self.run_seed=828
+        self.rng.seed(self.run_seed)
+        self.stage=2
+        self.start_boxes=self.player.boxes=5
+        self.start()
+
     def emit(self,name):
         self.events.append(name)
     def change(self,state):
