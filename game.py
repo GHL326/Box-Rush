@@ -107,6 +107,10 @@ class Game:
         return max(0.0, self.stage_seconds - self.elapsed)
 
     @property
+    def route_code(self):
+        return encode(self.run_seed,self.job,self.start_boxes)
+
+    @property
     def tunnel(self):
         return self.stage==2 and 2<=self.elapsed<self.duration-3
 
