@@ -102,6 +102,13 @@ class Game:
         self.ghost_timer=0.
         self.objects=[]
         self.enemies=[]
+        self.menu_index=0
+        self.pause_index=0
+        self.confirm_index=0
+        self.quit_requested=False
+        self.death_kind=None
+        self.loss_direction=1
+        self.death_time=0.
         self.success=False
         self.boss=False
         self.message=''
