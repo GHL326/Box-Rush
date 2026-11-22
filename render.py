@@ -169,35 +169,25 @@ class Renderer:
         if self.test_mode:
             self.text('테스트 · 3초', 28, 506, 12, ORANGE)
 
-    def stage_end(self, game):
-        self.image('panel', 400, 311, 650, 470)
-        self.text(f'DELIVERY 0{game.stage} COMPLETE', 400, 505, 14, ORANGE, True)
-        self.text(f'{game.stage}구간 배송 완료', 400, 460, 36, center=True)
-        for i in range(game.last_boxes):
-            self.image('box', 400 + (i - (game.last_boxes - 1) / 2) * 51, 385, 42, 42)
-        self.text(f'남은 상자 {game.last_boxes}개 × 20점', 400, 331, 18, MUTED, True)
-        self.text(f'+{game.last_points}점', 400, 275, 56, ORANGE, True)
-        self.text(f'현재 누적 점수  {game.score} / {TARGET_SCORE}점', 400, 214, 22, center=True)
-        label = 'ENTER   최종 결과 보기' if game.stage == 3 else 'ENTER   다음 구간 준비'
-        self.button(label, 124)
-        self.footer()
-
-    def result(self, game):
-        self.image('panel', 400, 311, 650, 470)
-        color = GREEN if game.success else ORANGE
-        self.text('DELIVERY REPORT', 400, 504, 14, color, True)
-        self.text('배송 성공!' if game.success else '배송 실패', 400, 453, 36, color, True)
-        self.text(f'{game.score}점', 400, 381, 56, center=True)
-        self.text(game.reason, 400, 324, 16, MUTED, True)
-        self.text('구간                 배송 상자                 획득 점수', 400, 276, 14, MUTED, True)
-        for row, (stage, boxes, points) in enumerate(game.history):
-            self.text(f'{stage}구간', 215, 244 - row * 29, 16)
-            self.text(f'{boxes}개', 394, 244 - row * 29, 16)
-            self.text(f'{points}점', 544, 244 - row * 29, 16)
-        if not game.history:
-            self.text('완료한 구간이 없습니다.', 400, 229, 16, MUTED, True)
-        self.button('R   처음부터 다시 시작', 119)
-        self.footer()
+    def meter(self, x, icon, label, key, fill, color, *, ready=False, running=False):
+        self.image(icon,x+15,27,29,29)
+        start=x+36
+        self.text(label,start,39,14,WHITE)
+        self.rect(start+104,32,45,14,(53,72,83))
+        self.text(key,start+127,39,12,(226,237,235),True)
+        length=149
+        self.rect(start,14,length,8,(72,90,101))
+        pixels=round(length*max(0.,min(fill,1.)))
+        if pixels:
+            self.rect(start,14,pixels,8,color)
+        if running:
+            # A moving leading edge marks the remaining burn time.
+            self.rect(start+max(0,pixels-3),12,3,12,WHITE)
+        else:
+            for i in range(1,8):
+                self.rect(start+length*i/8,14,1,8,(30,47,59))
+        if ready:
+            self.rect(start+length-4,12,4,12,WHITE)
 
     def close(self):
         self.images.clear()
