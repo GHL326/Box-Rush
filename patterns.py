@@ -106,3 +106,4 @@ def pattern(name, rng, speed):
     gap = speed*rng.uniform(1.45,1.90)
     y = HEIGHT+rng.uniform(50,85)
     kind = lambda: rng.choice(('barrier','box','oil'))
+    def x():return rng.uniform(lo,hi)
