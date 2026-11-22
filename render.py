@@ -121,6 +121,38 @@ class Renderer:
     def plate(self,x,y,w,h):
         self.image('dash_plate',x+w/2,y+h/2,w,h)
 
+    def overlay(self,g):
+        p.draw_rectangle(0,0,800,600,5,13,21,94,filled=True)
+        x=448 if g.player.x<400 else 17
+        self.plate(x,136 if g.state=='pause' else 90,335,369 if g.state=='pause' else 420)
+        left=x+23
+        if g.state=='pause':
+            self.text('Paused',left,458,32)
+            self.text(DEPOT_NAMES[g.stage-1],left,410,20)
+            self.text(f'{math.ceil(g.remaining)}s',x+276,410,20,ORANGE)
+            self.image('dash_truck',left+12,376,25,25)
+            self.text(str(g.player.health),left+32,376,17)
+            self.image('box',left+75,376,19,19)
+            self.text(str(g.player.boxes),left+92,376,17)
+            self.text(f'{g.score:,}  PTS',left+146,376,17,MUTED)
+            for i,label in enumerate(('Resume','How to Play','Main Menu','Quit')):
+                self.button(label,left,319-42*i,288,g.pause_index==i)
+            self.text('ESC   RESUME',left,157,14,MUTED)
+        elif g.state=='rules':
+            self.text('How to Play',left,462,32)
+            self.text('Keep your truck and boxes safe.',left,408,16)
+            self.text('Beat the chase with at least one box.',left,380,16)
+            for i,(key,action) in enumerate((('LEFT / RIGHT','Steer'),('UP','Speed up'),('DOWN','Brake • watch heat'),('SPACE','Boost'),('SHIFT + L / R','Quick dodge'))):
+                y=335-i*34
+                self.text(key,left,y,14,ORANGE)
+                self.text(action,left+127,y,15)
+            self.button('Back',left,138,288,True)
+        else:
+            self.text('End this run?',left,444,28)
+            self.text('Your current run will end.',left,380,18,MUTED)
+            for i,label in enumerate(('Cancel','Main Menu' if g.pause_index==2 else 'Quit')):
+                self.button(label,left,272-i*52,288,g.confirm_index==i)
+
     def play(self,g,hud=True):
         pl=g.player
         ending=g.state=='dying' or (g.state=='result' and not g.success)
