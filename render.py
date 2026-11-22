@@ -88,6 +88,13 @@ class Renderer:
         self.rect(230, y - 25, 340, 50, (234, 124, 43))
         self.text(text, 400, y, 18, NAVY, center=True)
 
+    def arrival_scene(self,g):
+        t=ARRIVAL_TIME if g.state=='result' else min(ARRIVAL_TIME,g.arrival)
+        move=min(1.,t/1.65)
+        ease=1-(1-move)**3
+        self.scenery(g.scroll+220*ease)
+        p.draw_rectangle(0,380,800,600,255,154,97,35,filled=True)
+        self.rect(544,311,242,235,(25,36,51))
     def draw(self,g):
         p.clear_canvas()
         if g.state=='title':self.title(g)
