@@ -235,6 +235,22 @@ class Renderer:
             self.sprite('box',x+g.loss_direction*90*frac,y-20+math.sin(frac*math.pi)*46-frac*70,30,30,frac*5, min(1,(1-frac)*5))
 
 
+    def enemy_sprite(self,e,objects,player,ending):
+        width,height=(110,175) if e.kind=='boss' else (72,120)
+        key='boss_truck' if e.kind=='boss' else 'enemy_'+e.kind
+        y=e.y
+        # A chase starts behind the bumper. An actual strike can still make contact.
+        if e.kind=='chaser' and e.state not in ('ATTACK','EXIT'):
+            if abs(e.x-player.x)<64:
+                y=min(y,PLAYER_Y-PLAYER_SIZE[1]/2-height/2-8)
+        opacity=1.
+        if any(abs(o.x-e.x)<(width+SIZE.get(o.kind,(48,48))[0])/2
+               and abs(o.y-y)<(height+SIZE.get(o.kind,(48,48))[1])/2 for o in objects):
+            opacity=.52
+        if not ending and abs(e.x-player.x)<52 and abs(y-PLAYER_Y)<86:
+            opacity=min(opacity,.62)
+        self.sprite(key,e.x,y,width,height,0,opacity)
+
     def play(self,g,hud=True):
         pl=g.player
         ending=g.state=='dying' or (g.state=='result' and not g.success)
