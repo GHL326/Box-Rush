@@ -23,9 +23,13 @@ class Player:
     cooldown_period: float = COOLDOWNS[3]
     invulnerable: float = 0.0
 
-    @property
-    def ready(self):
-        return self.move_left <= 1e-9 and self.cooldown <= 1e-9
+    boost:float=0.
+    boost_cd:float=0.
+    dodge_cd:float=0.
+    dodge:bool=False
+    brake_heat:float=0.
+    brake_locked:bool=False
+    brake_needs_press:bool=False
 
     def move(self,d,emergency):
         if not emergency or self.dodge_cd:
