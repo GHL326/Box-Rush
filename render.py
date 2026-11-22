@@ -213,6 +213,14 @@ class Renderer:
             self.text(f'Boxes {g.player.boxes}    Score {g.score:,}',43,260,20)
         self.text({'jobs':'ENTER   CHOOSE','parts':'ENTER   FIT PART','select':'ENTER   DRIVE','shop':'UP / DOWN   SELECT    ENTER   OK','serviced':'ENTER   NEXT STAGE','clear':'ENTER   PIT STOP'}[state],43,86,18,ORANGE)
 
+    def ending_truck(self,g):
+        # 주행 데이터는 동결된 상태다. 위치·회전·연기는 전용 시계에서만 계산한다.
+        t=g.death_time
+        frac=min(1,t/DEATH_SECONDS)
+        settled=1-(1-frac)**2
+        wreck=g.death_kind=='wreck'
+        x=g.player.x+(22*settled if wreck else 0)
+        y=PLAYER_Y-18*settled
     def play(self,g,hud=True):
         pl=g.player
         ending=g.state=='dying' or (g.state=='result' and not g.success)
