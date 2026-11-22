@@ -84,9 +84,12 @@ class Renderer:
         if self.test_mode:
             self.text('테스트 모드 · 구간 3초', 400, 575, 14, ORANGE, center=True)
 
-    def button(self, text, y=126):
-        self.rect(230, y - 25, 340, 50, (234, 124, 43))
-        self.text(text, 400, y, 18, NAVY, center=True)
+    def button(self,label,x,y,width,active):
+        if active:
+            self.image('dash_selected',x+width/2,y,width,37)
+        else:
+            self.rect(x+9,y-15,width-22,1,(87,104,113))
+        self.text(label,x+35,y,20,(16,32,43) if active else WHITE)
 
     def strip(self,x,y,n=6):
         for i in range(n):
