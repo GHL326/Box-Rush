@@ -50,6 +50,10 @@ class Player:
             return self.boost / BOOST_TIME
         return max(0., 1. - self.boost_cd / (BOOST_CD - BOOST_TIME))
 
+    @property
+    def dodge_fill(self):
+        return 1. - self.dodge_cd / DODGE_CD
+
     def move(self,d,emergency):
         if not emergency or self.dodge_cd:
             return False
