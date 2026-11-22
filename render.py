@@ -164,6 +164,22 @@ class Renderer:
         self.text('Practice Done' if g.practice else 'Delivered!' if g.success else 'Run Failed',left,463,38)
         reason='You made it!' if g.success else 'Truck wrecked' if g.death_kind=='wreck' else 'All boxes lost'
         self.text(reason,left,419,20,GREEN if g.success else ORANGE)
+        self.rect(left,386,291,1,(66,82,93))
+        self.text('Score',left,362,16,MUTED)
+        self.text(f'{g.score:,}',left,316,38)
+        self.text('Rank',x+258,362,16,MUTED)
+        self.text(g.grade,x+258,316,38,ORANGE)
+        self.text(f'Stage {g.stage}/3   Boxes {g.player.boxes}   Best combo {g.best}',left,250,17)
+        if g.practice:
+            self.text('Chaser shaken off!' if g.lure_status=='hit' else 'Wait for LOCKED and steer.',left,213,16,GREEN)
+        else:
+            if g.job:
+                self.text(JOBS[g.job][0]+('  -  Goal met' if g.job_ok else '  -  Goal missed'),left,222,16,GREEN if g.job_ok else ORANGE)
+            self.text('Route Code  '+g.route_code,left,196,15,MUTED)
+        self.button('Retry',left,154,291,g.menu_index==0)
+        self.button('Main Menu',left,112,291,g.menu_index==1)
+        self.text('UP / DOWN   SELECT    ENTER   OK',left,70,13,MUTED)
+
     def play(self,g,hud=True):
         pl=g.player
         ending=g.state=='dying' or (g.state=='result' and not g.success)
