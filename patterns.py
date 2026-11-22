@@ -57,3 +57,40 @@ class Object:
         return [(max(0,a),b,left-margin,right+margin)] if b>=0 else []
 
 
+def reachable(player, windows):
+    """Track connected safe intervals, with conservative heavy-truck motion."""
+    if not windows:
+        return True
+    dt=.10
+    speed=STEER_SPEED[max(1,player.boxes)]*(.62 if player.oil else 1)*.82
+    reach=[(player.x,player.x)]
+    t=0.
+    horizon=max(end for _,end,_,_ in windows)
+    while t<=horizon+dt:
+        blocked=sorted((lo,hi) for start,end,lo,hi in windows if start<=t+dt and end>=t)
+        free=[]
+        pos=ROAD_MIN
+        for lo,hi in blocked:
+            if hi<pos:continue
+            if lo>pos:free.append((pos,min(lo,ROAD_MAX)))
+            pos=max(pos,hi)
+            if pos>=ROAD_MAX:break
+        if pos<ROAD_MAX:free.append((pos,ROAD_MAX))
+        updated=[]
+        # Allow a short brake/reaction interval based on current sideways motion.
+        reach_step=speed*dt if t>=.10+abs(player.vx)/1800 else 0.
+        for lo,hi in free:
+            for a,b in reach:
+                if b<lo or a>hi:continue
+                lower,upper=max(lo,a-reach_step),min(hi,b+reach_step)
+                if lower<=upper:
+                    if updated and lower<=updated[-1][1]:
+                        updated[-1]=(min(lower,updated[-1][0]),max(upper,updated[-1][1]))
+                    else:updated.append((lower,upper))
+        if not updated:
+            return False
+        reach=updated
+        t+=dt
+    return True
+
+
