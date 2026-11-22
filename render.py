@@ -118,6 +118,13 @@ class Renderer:
         transferring=t>=2.24 and handed<box_count
         remaining=box_count-handed-int(transferring)
         self.truck(truck_x,truck_y,remaining,1.)
+        self.player_trim(g.player,truck_x,truck_y,g.total,g.first_box and remaining>0,show_cargo=bool(remaining))
+        worker=min(1.,max(0.,(t-1.6)/.74))
+        wx,wy=727-128*worker,378-118*worker
+        sway=math.sin(worker*18)*4 if 0<worker<1 else 0
+        self.rect(wx-12,wy-15,24,30,(23,42,57))
+        self.rect(wx-8,wy-11,16,23,(66,127,149))
+        self.rect(wx-8,wy-24+sway,6,10,(28,34,45))
     def draw(self,g):
         p.clear_canvas()
         if g.state=='title':self.title(g)
