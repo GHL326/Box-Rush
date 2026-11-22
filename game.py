@@ -65,6 +65,16 @@ class Player:
 DEBRIS_TIME = .62
 
 
+@dataclass
+class Debris:
+    kind: str
+    x: float
+    y: float
+    direction: int
+    travel_y: int
+    age: float = 0.
+
+
 class Game:
     def __init__(self,seed=None,quick=False,god=False):
         self.seed,self.quick,self.god=seed,quick,god
