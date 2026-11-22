@@ -153,6 +153,17 @@ class Renderer:
             for i,label in enumerate(('Cancel','Main Menu' if g.pause_index==2 else 'Quit')):
                 self.button(label,left,272-i*52,288,g.confirm_index==i)
 
+    def result(self,g):
+        if g.success:self.arrival_scene(g)
+        else:self.play(g,hud=False)
+        p.draw_rectangle(0,0,800,600,8,16,26,65,filled=True)
+        x=14 if g.success else 445 if g.player.x<390 else 14
+        self.plate(x,48,342,504)
+        left=x+24
+        self.strip(left,515,5)
+        self.text('Practice Done' if g.practice else 'Delivered!' if g.success else 'Run Failed',left,463,38)
+        reason='You made it!' if g.success else 'Truck wrecked' if g.death_kind=='wreck' else 'All boxes lost'
+        self.text(reason,left,419,20,GREEN if g.success else ORANGE)
     def play(self,g,hud=True):
         pl=g.player
         ending=g.state=='dying' or (g.state=='result' and not g.success)
