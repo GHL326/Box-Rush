@@ -17,3 +17,10 @@ class Object:
     lure: bool = False
     target_offset: float = 0.
 
+    @property
+    def x(self):
+        if self.target >= 0 and self.blink < .35:
+            t = max(0, 1-self.blink/.35)
+            return (LANES[self.lane]+self.offset)*(1-t)+(LANES[self.target]+self.target_offset)*t
+        return LANES[self.lane]+self.offset
+
