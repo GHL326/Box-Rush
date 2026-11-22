@@ -3,3 +3,17 @@ from dataclasses import dataclass
 from config import *
 
 
+@dataclass
+class Object:
+    kind: str
+    lane: int
+    y: float
+    rate: float = 1.
+    near: bool = False
+    target: int = -1
+    blink: float = 0.
+    switched: bool = False
+    offset: float = 0.
+    lure: bool = False
+    target_offset: float = 0.
+
