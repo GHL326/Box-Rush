@@ -94,3 +94,9 @@ def reachable(player, windows):
     return True
 
 
+def across_road(kind, x, y, rate=1.):
+    # Lane indices remain bookkeeping for older scripted encounters only.
+    lane=min(range(len(LANES)),key=lambda i:abs(LANES[i]-x))
+    return Object(kind,lane,y,rate,offset=x-LANES[lane])
+
+
