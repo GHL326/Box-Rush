@@ -102,6 +102,16 @@ class Renderer:
         self.rect(705,343,51,102,(26,39,50))
         self.rect(711,400,39,39,(236,179,106))
         self.rect(717,406,27,27,(149,181,191))
+        self.rect(709,379,5,12,(173,188,193))
+        self.rect(565,319,191,17,(100,104,100))
+        for i in range(9):
+            self.rect(570+21*i,318,10,3,ORANGE)
+        self.place_sign('DAWN DEPOT',660,495)
+        self.rect(546,309,229,4,ORANGE)
+        for car in g.enemies:
+            if t<1.1:
+                self.sprite('boss_truck' if car.kind=='boss' else 'enemy_'+car.kind,car.x,car.y-t*240,75,125,0,max(0,1-t/1.1))
+        truck_x=g.player.x+(542-g.player.x)*ease
     def draw(self,g):
         p.clear_canvas()
         if g.state=='title':self.title(g)
