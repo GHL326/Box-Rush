@@ -100,3 +100,9 @@ def across_road(kind, x, y, rate=1.):
     return Object(kind,lane,y,rate,offset=x-LANES[lane])
 
 
+def pattern(name, rng, speed):
+    """Compose each formation across the whole road, with varied row spacing."""
+    lo, hi = ROAD_MIN+10, ROAD_MAX-10
+    gap = speed*rng.uniform(1.45,1.90)
+    y = HEIGHT+rng.uniform(50,85)
+    kind = lambda: rng.choice(('barrier','box','oil'))
