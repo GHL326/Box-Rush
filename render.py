@@ -88,6 +88,8 @@ class Renderer:
         self.rect(230, y - 25, 340, 50, (234, 124, 43))
         self.text(text, 400, y, 18, NAVY, center=True)
 
+    def player_trim(self,pl,x,y,t,first_box=False,scale=1.,angle=0.,show_cargo=True):
+        sin_a,cos_a=math.sin(angle),math.cos(angle)
     def place_sign(self,label,x,y):
         self.plate(x-81,y-15,162,30)
         self.text(label,x,y,15,WHITE,True)
