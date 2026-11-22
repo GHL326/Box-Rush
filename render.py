@@ -189,6 +189,14 @@ class Renderer:
         if ready:
             self.rect(start+length-4,12,4,12,WHITE)
 
+    def instruments(self,g):
+        pl=g.player
+        self.image('dash_corner',109,573,218,52)
+        self.text('FINAL CHASE' if g.boss else f'ROUTE  0{g.stage} / 03',15,586,12,ORANGE)
+        self.text(DEPOT_NAMES[g.stage-1],15,564,18)
+        seconds=math.ceil(g.remaining)
+        self.text(f'{seconds//60}:{seconds%60:02d}',181,573,20,WHITE,True)
+        self.mirror(g)
     def close(self):
         self.images.clear()
         for font in (*self.fonts.values(),*self.digits.values()):p.TTF_CloseFont(font.font)
