@@ -111,3 +111,24 @@ def pattern(name, rng, speed):
         first=rng.uniform(lo,hi-122)
         second=rng.uniform(first+122,hi)
         return (first,second) if rng.random()<.5 else (hi+lo-first,hi+lo-second)
+    if name=='edge':
+        x0=rng.uniform(lo,lo+28)
+        rows=[('barrier',x0 if rng.random()<.5 else hi+lo-x0,0)]
+    elif name=='single':
+        rows=[(kind(),x(),0)]
+    elif name in ('double','mixed','traffic'):
+        first,second=pair()
+        kinds=(kind(),kind()) if name=='double' else ('oil','barrier') if name=='mixed' else ('civilian_car','box')
+        rows=[(kinds[0],first,0),(kinds[1],second,rng.uniform(.02,.13))]
+    elif name=='zigzag':
+        first,last=pair()
+        rows=[(kind(),px,i) for i,px in enumerate((first,rng.uniform(337,463),last))]
+    elif name=='cross':
+        first,second=pair()
+        rows=[('box',first,0),('barrier',second,0),
+              ('box',hi+lo-first,1.85),('barrier',hi+lo-second,1.97)]
+    else:
+        center=x()
+        rows=[(kind(),min(hi,max(lo,center+rng.uniform(-42,42))),i) for i in range(3)]
+    return [across_road(k,px,y+i*gap,rng.uniform(.71,.81) if k=='civilian_car' else 1.)
+            for k,px,i in rows]
