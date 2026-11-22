@@ -200,8 +200,8 @@ class Renderer:
         self.footer()
 
     def close(self):
-        # SDL 종료 전에 텍스처/폰트를 해제한다.
         self.images.clear()
-        for font in self.fonts.values():
-            p.TTF_CloseFont(font.font)
+        for font in (*self.fonts.values(),*self.digits.values()):p.TTF_CloseFont(font.font)
+        self.digits.clear()
         self.fonts.clear()
+
