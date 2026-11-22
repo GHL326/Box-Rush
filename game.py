@@ -17,12 +17,14 @@ class Player:
     lane: int = 1
     boxes: int = 3
     health: int = INITIAL_HEALTH
-    move_left: float = 0.0
-    start_x: float = LANES[1]
-    cooldown: float = 0.0
-    cooldown_period: float = COOLDOWNS[3]
-    invulnerable: float = 0.0
-
+    lane:int=1
+    x:float=400.
+    vx:float=0.
+    dodge_left:float=0.
+    dodge_dir:int=0
+    part:int=-1
+    cargo_net:bool=False
+    invulnerable:float=0.
     boost:float=0.
     boost_cd:float=0.
     dodge_cd:float=0.
