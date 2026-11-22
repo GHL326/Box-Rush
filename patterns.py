@@ -28,3 +28,16 @@ class Object:
     def lanes(self):
         return {self.lane} if self.target < 0 else {self.lane,self.target}
 
+    def has_clearance(self, other, speed, travel=1., horizon=1.8):
+        if self is other:
+            return True
+        left,right=self.x_span
+        other_left,other_right=other.x_span
+        width=(SIZE.get(self.kind,(48,48))[0]+SIZE.get(other.kind,(48,48))[0])/2+8
+        if left-other_right>=width or other_left-right>=width:
+            return True
+        gap = (SIZE.get(self.kind,(48,48))[1] + SIZE.get(other.kind,(48,48))[1])/2 + 16
+        dy=self.y-other.y
+        end=dy+(other.rate-self.rate)*speed*travel*horizon
+        return min(abs(dy),abs(end))>=gap and dy*end>0
+
