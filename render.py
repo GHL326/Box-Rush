@@ -112,6 +112,12 @@ class Renderer:
             if t<1.1:
                 self.sprite('boss_truck' if car.kind=='boss' else 'enemy_'+car.kind,car.x,car.y-t*240,75,125,0,max(0,1-t/1.1))
         truck_x=g.player.x+(542-g.player.x)*ease
+        truck_y=PLAYER_Y+(234-PLAYER_Y)*ease
+        box_count=g.player.boxes
+        handed=min(box_count,max(0,int((t-2.24)/.26))) if t>=2.24 else 0
+        transferring=t>=2.24 and handed<box_count
+        remaining=box_count-handed-int(transferring)
+        self.truck(truck_x,truck_y,remaining,1.)
     def draw(self,g):
         p.clear_canvas()
         if g.state=='title':self.title(g)
