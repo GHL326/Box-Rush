@@ -1,15 +1,11 @@
-"""pico2d에 의존하지 않는 게임 규칙. 테스트에서도 같은 코드를 사용한다."""
-from dataclasses import dataclass
+"""배송 진행과 충돌을 처리하는 고정 간격 시뮬레이션. 화면과 소리는 이벤트를 소비한다."""
 import math
 import random
-
-from config import (
-    COOLDOWNS, INITIAL_HEALTH, INVULNERABLE_SECONDS, LANES,
-    LANE_CHANGE_SECONDS, OBSTACLE_HITBOXES, OBSTACLE_SIZES,
-    PLAYER_HITBOX, PLAYER_Y, POINTS_PER_BOX, STAGES, STAGE_SECONDS,
-    TARGET_SCORE, HEIGHT,
-)
-
+from dataclasses import dataclass
+from config import *
+from enemy import Enemy
+from route import JOBS, PARTS, decode, encode, new_seed
+from patterns import Object, across_road, pattern, reachable
 
 @dataclass
 class Player:
