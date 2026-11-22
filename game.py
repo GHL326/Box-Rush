@@ -13,10 +13,8 @@ from config import (
 
 @dataclass
 class Player:
-    x: float = LANES[1]
-    lane: int = 1
-    boxes: int = 3
-    health: int = INITIAL_HEALTH
+    boxes:int=3
+    health:int=INITIAL_HEALTH
     lane:int=1
     x:float=400.
     vx:float=0.
@@ -24,6 +22,10 @@ class Player:
     dodge_dir:int=0
     part:int=-1
     cargo_net:bool=False
+    oil:float=0.
+    light:float=0.
+    shop:bool=False
+    shield:bool=False
     invulnerable:float=0.
     boost:float=0.
     boost_cd:float=0.
