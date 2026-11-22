@@ -29,32 +29,52 @@ def main():
     import pico2d as p
     from render import Renderer
 
-    game = Game(stage_seconds=3.0 if args.test_mode else STAGE_SECONDS)
-    view = None
-    p.open_canvas(WIDTH, HEIGHT, sync=True)
+    from sound import Audio
+    g=Game(args.seed,args.test_mode,args.god)
+    g.debug=args.debug
+    if any((args.stage,args.boss,args.enemy,args.item,args.pattern)):
+        g.stage=3 if args.boss else args.stage or 1
+        g.start()
+        if args.boss:g.elapsed=g.duration-min(BOSS_TIME,g.duration/3)
+        if args.enemy:g.spawn_enemy(args.enemy)
+        if args.pattern:g.spawn_pattern(args.pattern)
+        if args.item:g.objects.append(Object(args.item,1,480))
+    if args.scene=='lure':
+        g.start_practice()
+    elif args.scene=='pit':
+        g.player.health=2
+        g.change('shop')
+    elif args.scene=='arrival':
+        g.stage=3
+        g.start()
+        g.player.boxes=1
+        g.finish(True)
+    p.open_canvas(WIDTH,HEIGHT,sync=True)
     p.hide_lattice()
+    view=None
+    audio=None
     try:
-        view = Renderer(args.test_mode)
-        previous = time.perf_counter()
-        running = True
-        while running:
-            now = time.perf_counter()
-            dt = now - previous
-            previous = now
-            old_state = game.state
-            running = handle_events(p.get_events(), game, p)
-            if not running:
-                break
-            # 선택 화면에 머문 시간은 새 구간 시간에 포함하지 않는다.
-            if game.state == old_state:
-                game.update(dt)
-            view.draw(game)
-            p.delay(0.001)
+        view=Renderer(any(v is not None and v is not False for v in vars(args).values()))
+        audio=Audio()
+        last=time.perf_counter()
+        while True:
+            now=time.perf_counter()
+            dt=now-last
+            last=now
+            state=g.state
+            if not handle_events(p.get_events(),g,p,audio):break
+            if state==g.state:g.update(dt)
+            audio.tick(g)
+            view.fps=1/max(dt,.00001)
+            view.draw(g)
+            p.delay(.001)
     finally:
-        if view is not None:
-            view.close()
+        if audio and audio.track in audio.music:audio.music[audio.track].stop()
+        from sdl2.sdlmixer import Mix_HaltChannel
+        Mix_HaltChannel(-1)
+        del audio
+        if view:view.close()
         p.close_canvas()
-
 
 if __name__=='__main__':main()
 
