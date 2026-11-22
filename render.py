@@ -88,6 +88,10 @@ class Renderer:
         self.rect(230, y - 25, 340, 50, (234, 124, 43))
         self.text(text, 400, y, 18, NAVY, center=True)
 
+    def strip(self,x,y,n=6):
+        for i in range(n):
+            p.draw_line(x+i*9,y,x+i*9+7,y+10,*ORANGE)
+
     def route_entry(self,g):
         self.scenery(112)
         self.plate(171,115,458,365)
