@@ -97,6 +97,31 @@ class Renderer:
                 path=[point(dx,dy+row-(width-1)/2) for dx,dy in points]
                 for first,second in zip(path,path[1:]):
                     p.draw_line(*first,*second,*color)
+        if pl.health<3:
+            # Crumpled front corner, a scuffed hood and a split rear bumper.
+            stroke([(-25,48),(-21,48),(-16,55),(-8,56)],(93,42,35),4)
+            stroke([(-24,45),(-18,46),(-13,52)],(255,199,110),2)
+            stroke([(-22,39),(-16,41),(-12,40),(-7,44)],(105,47,42),2)
+            stroke([(7,-52),(13,-48),(17,-55),(24,-52)],(54,40,37),4)
+            stroke([(8,-50),(13,-47),(17,-52),(24,-50)],(224,134,73))
+        if pl.health<=1:
+            # The crack and missing tail light stay visible even between blinks.
+            stroke([(-19,28),(-11,31),(-2,26),(6,29),(16,25)],(33,60,73),3)
+            stroke([(-19,29),(-11,32),(-2,27),(6,30),(16,26)],(203,240,249),2)
+            stroke([(-11,32),(-8,34),(-4,35)],(203,240,249))
+            stroke([(-2,27),(1,22),(5,20)],(203,240,249))
+            stroke([(20,49),(15,41),(22,37),(19,34)],(87,43,42),3)
+            stroke([(-24,-49),(-12,-49)],(44,37,41),6)
+            stroke([(-21,-48),(-18,-50),(-15,-47)],RED if int(t*5)%2 else (117,61,53),2)
+        if first_box and pl.boxes:
+            stroke([(-15,0),(-5,0)],(99,231,255),2)
+        if pl.part==0:
+            for dx in (-30,26):
+                for dy in (-27,-23):stroke([(dx,dy),(dx+4,dy)],(125,209,221),2)
+        if pl.cargo_net and pl.boxes and show_cargo:
+            for dx in (-13,0,13):
+                stroke([(dx,4),(-dx,-35)],(236,213,145,195))
+
     def place_sign(self,label,x,y):
         self.plate(x-81,y-15,162,30)
         self.text(label,x,y,15,WHITE,True)
