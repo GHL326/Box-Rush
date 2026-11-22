@@ -107,3 +107,7 @@ def pattern(name, rng, speed):
     y = HEIGHT+rng.uniform(50,85)
     kind = lambda: rng.choice(('barrier','box','oil'))
     def x():return rng.uniform(lo,hi)
+    def pair():
+        first=rng.uniform(lo,hi-122)
+        second=rng.uniform(first+122,hi)
+        return (first,second) if rng.random()<.5 else (hi+lo-first,hi+lo-second)
