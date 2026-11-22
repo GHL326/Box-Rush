@@ -197,6 +197,16 @@ class Renderer:
         seconds=math.ceil(g.remaining)
         self.text(f'{seconds//60}:{seconds%60:02d}',181,573,20,WHITE,True)
         self.mirror(g)
+        self.images['dash_corner'].composite_draw(0,'h',708,573,184,52)
+        self.text('SCORE',644,584,12,MUTED)
+        self.text(f'{g.score:,}',711,565,22,WHITE,True)
+        if g.combo:
+            self.text(f'x{g.combo}',766,584,14,ORANGE,True)
+        self.image('dash_deck',400,28,800,57)
+        self.image('dash_truck',30,37,31,31)
+        for i in range(INITIAL_HEALTH):
+            self.rect(53+i*25,32,20,8,((239,129,94) if pl.health==1 else GREEN)
+                      if i<pl.health else (72,87,98))
     def close(self):
         self.images.clear()
         for font in (*self.fonts.values(),*self.digits.values()):p.TTF_CloseFont(font.font)
