@@ -103,6 +103,15 @@ class Renderer:
         self.sprite('barrier',400,470-(t*90)%710,85,85)
         self.sprite('enemy_chaser',550,490+12*math.sin(.8*t),75,144)
         x=575+3*math.sin(1.6*t)
+        self.truck(x,203+2*math.sin(2*t),3,1.46)
+        self.image('title_edge',400,300,800,600)
+        self.strip(42,514,8)
+        self.sprite('logo_box',180,426,277,108)
+        self.sprite('logo_rush',226,328,370,113)
+        for i,label in enumerate(('Start','Route Code','Quit')):
+            self.button(label,49,194-i*43,280,g.menu_index==i)
+        self.text('UP / DOWN   SELECT     ENTER   OK',50,54,14,MUTED)
+
     def plate(self,x,y,w,h):
         self.image('dash_plate',x+w/2,y+h/2,w,h)
 
