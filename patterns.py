@@ -41,3 +41,8 @@ class Object:
         end=dy+(other.rate-self.rate)*speed*travel*horizon
         return min(abs(dy),abs(end))>=gap and dy*end>0
 
+    @property
+    def x_span(self):
+        target_x=LANES[self.target]+self.target_offset if self.target>=0 else self.x
+        return min(self.x,target_x),max(self.x,target_x)
+
