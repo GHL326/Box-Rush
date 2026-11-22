@@ -27,13 +27,13 @@ class Player:
     def ready(self):
         return self.move_left <= 1e-9 and self.cooldown <= 1e-9
 
-    def move(self, direction):
-        target = self.lane + direction
-        if direction not in (-1, 1) or not self.ready or not 0 <= target < 3:
+    def move(self,d,emergency):
+        if not emergency or self.dodge_cd:
             return False
-        self.start_x = self.x
-        self.lane = target
-        self.move_left = LANE_CHANGE_SECONDS
+        if d<0 and self.x<=ROAD_MIN or d>0 and self.x>=ROAD_MAX:
+            return False
+        self.dodge_left,self.dodge_dir,self.dodge_cd=DODGE_LENGTH,d,DODGE_CD
+        self.dodge=True
         return True
 
     def step(self,dt,steer=0):
