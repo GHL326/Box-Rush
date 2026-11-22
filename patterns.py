@@ -46,3 +46,14 @@ class Object:
         target_x=LANES[self.target]+self.target_offset if self.target>=0 else self.x
         return min(self.x,target_x),max(self.x,target_x)
 
+    def windows(self, speed):
+        if self.kind in ITEMS:
+            return []
+        half = (PLAYER_HITBOX[1]+HIT[self.kind][1])/2
+        v = speed*self.rate
+        a, b = (self.y-PLAYER_Y-half)/v, (self.y-PLAYER_Y+half)/v
+        margin=(PLAYER_HITBOX[0]+HIT[self.kind][0])/2+4
+        left,right=self.x_span
+        return [(max(0,a),b,left-margin,right+margin)] if b>=0 else []
+
+
