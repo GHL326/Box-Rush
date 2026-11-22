@@ -1,9 +1,9 @@
-"""실행: python main.py / 빠른 구간 테스트: python main.py --test-mode"""
+"""Box Rush 실행. python main.py --help 로 테스트 옵션을 확인한다."""
 import argparse
 import time
-
-from config import HEIGHT, STAGE_SECONDS, WIDTH
+from config import *
 from game import Game
+from patterns import Object
 
 
 def handle_events(events,g,p,audio):
