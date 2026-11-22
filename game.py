@@ -44,6 +44,12 @@ class Player:
             self.brake_locked = False
         return False
 
+    @property
+    def boost_fill(self):
+        if self.boost:
+            return self.boost / BOOST_TIME
+        return max(0., 1. - self.boost_cd / (BOOST_CD - BOOST_TIME))
+
     def move(self,d,emergency):
         if not emergency or self.dodge_cd:
             return False
