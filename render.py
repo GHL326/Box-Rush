@@ -95,6 +95,13 @@ class Renderer:
         self.scenery(g.scroll+220*ease)
         p.draw_rectangle(0,380,800,600,255,154,97,35,filled=True)
         self.rect(544,311,242,235,(25,36,51))
+        self.rect(553,320,228,225,(45,62,77))
+        self.rect(556,467,222,70,(68,80,90))
+        self.rect(573,340,112,113,(57,77,86))
+        for i in range(8):self.rect(573,340+i*14,112,2,(80,99,104))
+        self.rect(705,343,51,102,(26,39,50))
+        self.rect(711,400,39,39,(236,179,106))
+        self.rect(717,406,27,27,(149,181,191))
     def draw(self,g):
         p.clear_canvas()
         if g.state=='title':self.title(g)
