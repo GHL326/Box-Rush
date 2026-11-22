@@ -54,6 +54,9 @@ class Player:
     def dodge_fill(self):
         return 1. - self.dodge_cd / DODGE_CD
 
+    @property
+    def factor(self):
+        return (1.5 if self.oil else 1)*(.5 if self.light else 1)
     def move(self,d,emergency):
         if not emergency or self.dodge_cd:
             return False
