@@ -88,13 +88,19 @@ class Renderer:
         self.rect(230, y - 25, 340, 50, (234, 124, 43))
         self.text(text, 400, y, 18, NAVY, center=True)
 
-    def draw(self, game):
+    def draw(self,g):
         p.clear_canvas()
-        if game.state == 'play':
-            self.play(game)
-        else:
-            self.image('ui_background', 400, 300, 800, 600)
-            getattr(self, game.state)(game)
+        if g.state=='title':self.title(g)
+        elif g.state in ('play','dying'):self.play(g)
+        elif g.state=='result':self.result(g)
+        elif g.state=='arriving':self.arrival_scene(g)
+        elif g.state=='code':self.route_entry(g)
+        elif g.state in ('pause','rules','confirm'):
+            if g.previous=='play':self.play(g)
+            else:self.dispatch(g,g.previous)
+            self.overlay(g)
+        else:self.dispatch(g,g.state)
+        if self.test_mode:self.text('TEST',775,546,12,ORANGE,True)
         p.update_canvas()
 
     def title(self,g):
