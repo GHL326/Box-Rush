@@ -88,6 +88,38 @@ class Renderer:
         self.rect(230, y - 25, 340, 50, (234, 124, 43))
         self.text(text, 400, y, 18, NAVY, center=True)
 
+    def road_details(self,g,drift):
+        scroll=g.scroll+drift
+        if g.stage==1:
+            for row in range(3):
+                y=(row*244-scroll)%732-70
+                for side in (18,678):
+                    self.rect(side,y,102,68,(94,60,53))
+                    self.rect(side+12,y+5,29,34,(56,41,42))
+                    for j in range(6):
+                        self.rect(side+j*17,y+48,17,17,(230,123,70) if j%2 else (245,211,162))
+            if g.elapsed<3:self.place_sign('Market Street',400,459)
+        elif g.stage==2:
+            if g.tunnel:
+                p.draw_rectangle(0,0,800,600,13,31,45,106,filled=True)
+                self.rect(0,0,143,600,(29,40,48))
+                self.rect(652,0,148,600,(29,40,48))
+                for row in range(6):
+                    y=(row*108-scroll*.8)%648
+                    self.rect(21,y,93,3,(48,60,68))
+                    self.rect(687,y,93,3,(48,60,68))
+                for x in (142,644):
+                    self.rect(x,0,13,600,(53,68,75))
+                    for row in range(5):
+                        y=(row*138-scroll)%690
+                        self.rect(x-8,y,28,6,(245,200,133))
+                        p.draw_rectangle(x-23,y-12,x+43,y+14,248,194,91,28,filled=True)
+            if 1<=g.elapsed<3.3:self.place_sign('Work Tunnel',400,460)
+            if g.duration-3<=g.elapsed<g.duration-1:self.place_sign('Tunnel Exit',400,460)
+        else:
+            p.draw_rectangle(0,390,800,600,255,155,92,24,filled=True)
+            if g.remaining<10:self.place_sign('Dawn Depot',400,475)
+
     def arrival_scene(self,g):
         t=ARRIVAL_TIME if g.state=='result' else min(ARRIVAL_TIME,g.arrival)
         move=min(1.,t/1.65)
