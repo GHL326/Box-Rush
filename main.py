@@ -6,19 +6,40 @@ from config import HEIGHT, STAGE_SECONDS, WIDTH
 from game import Game
 
 
-def handle_events(events, game, api):
-    keys = {api.SDLK_RETURN: 'enter', api.SDLK_KP_ENTER: 'enter',
-            api.SDLK_UP: 'up', api.SDLK_DOWN: 'down',
-            api.SDLK_LEFT: 'left', api.SDLK_RIGHT: 'right', api.SDLK_r: 'r'}
-    for event in events:
-        if event.type == api.SDL_QUIT:
-            return False
-        if event.type == api.SDL_KEYDOWN:
-            if event.key == api.SDLK_ESCAPE:
-                return False
-            command = keys.get(event.key)
-            if command:
-                game.command(command)
+def handle_events(events,g,p,audio):
+    keys={p.SDLK_RETURN:'enter',p.SDLK_KP_ENTER:'enter',p.SDLK_UP:'up',p.SDLK_DOWN:'down',
+          p.SDLK_LEFT:'left',p.SDLK_RIGHT:'right',p.SDLK_LSHIFT:'shift',p.SDLK_RSHIFT:'shift',
+          p.SDLK_ESCAPE:'esc',p.SDLK_SPACE:'space',p.SDLK_r:'r'}
+    from sdl2 import SDL_GetClipboardText
+    entry_state=g.state
+    for ev in events:
+        if ev.type==p.SDL_QUIT:return False
+        if ev.type not in (p.SDL_KEYDOWN,p.SDL_KEYUP):continue
+        key=keys.get(ev.key)
+        if ev.type==p.SDL_KEYUP:
+            g.held.discard(key)
+            continue
+        if g.state!=entry_state:continue  # 같은 프레임의 남은 입력으로 새 메뉴가 눌리지 않게 한다.
+        if g.state=='code' and ev.key not in (p.SDLK_RETURN,p.SDLK_KP_ENTER,p.SDLK_ESCAPE):
+            if ev.key==p.SDLK_BACKSPACE:g.route_input=g.route_input[:-1]
+            elif ev.key==p.SDLK_F2:
+                raw=SDL_GetClipboardText()
+                if isinstance(raw,bytes):g.route_input=raw.decode('utf8',errors='ignore').strip()[:24].upper()
+            elif 48<=ev.key<=57 or 97<=ev.key<=122 or ev.key==45:
+                g.route_input=(g.route_input+chr(ev.key).upper())[:24]
+            g.route_error=''
+            continue
+        if ev.key==p.SDLK_m:audio.muted=not audio.muted
+        if ev.key in (p.SDLK_LEFTBRACKET,p.SDLK_RIGHTBRACKET):
+            audio.bgm=max(0,min(128,audio.bgm+(8 if ev.key==p.SDLK_RIGHTBRACKET else -8)))
+        if ev.key in (p.SDLK_MINUS,p.SDLK_EQUALS):
+            audio.volume=max(0,min(128,audio.volume+(8 if ev.key==p.SDLK_EQUALS else -8)))
+        if key and key not in g.held:
+            if g.state=='play':
+                g.held.add(key)
+                if key=='up':g.emit('accelerate')
+            g.command(key)
+            if g.quit_requested:return False
     return True
 
 
