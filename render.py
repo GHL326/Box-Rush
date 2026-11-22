@@ -92,6 +92,11 @@ class Renderer:
         sin_a,cos_a=math.sin(angle),math.cos(angle)
         def point(dx,dy):
             return (x+(dx*cos_a-dy*sin_a)*scale,y+(dx*sin_a+dy*cos_a)*scale)
+        def stroke(points,color,width=1):
+            for row in range(width):
+                path=[point(dx,dy+row-(width-1)/2) for dx,dy in points]
+                for first,second in zip(path,path[1:]):
+                    p.draw_line(*first,*second,*color)
     def place_sign(self,label,x,y):
         self.plate(x-81,y-15,162,30)
         self.text(label,x,y,15,WHITE,True)
