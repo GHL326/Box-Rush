@@ -221,6 +221,20 @@ class Renderer:
         wreck=g.death_kind=='wreck'
         x=g.player.x+(22*settled if wreck else 0)
         y=PLAYER_Y-18*settled
+        angle=.29*settled if wreck else 0
+        if wreck:
+            x+=8*math.sin(44*t)*max(0,1-t/.38)
+            for i in range(3):
+                self.sprite('smoke',x-27-i*10,y+36+18*i+12*frac,39+9*i,38+9*i,0,.33*settled)
+        self.sprite('truck',x,y,*PLAYER_SIZE,angle)
+        for dx,dy in [(-10,4),(10,4),(-10,-15),(10,-15),(0,-34)][:g.player.boxes]:
+            self.sprite('box',x+dx*math.cos(angle)-dy*math.sin(angle),y+dx*math.sin(angle)+dy*math.cos(angle),18,18,angle)
+        self.player_trim(g.player,x,y,g.total,g.first_box,angle=angle)
+        if wreck and t<.30:self.sprite('impact',x-18,y+48,80,64,0,1-t/.30)
+        if not wreck and frac<.94:
+            self.sprite('box',x+g.loss_direction*90*frac,y-20+math.sin(frac*math.pi)*46-frac*70,30,30,frac*5, min(1,(1-frac)*5))
+
+
     def play(self,g,hud=True):
         pl=g.player
         ending=g.state=='dying' or (g.state=='result' and not g.success)
