@@ -36,30 +36,28 @@ class Player:
         self.move_left = LANE_CHANGE_SECONDS
         return True
 
-    def update(self, dt):
-        self.invulnerable = max(0.0, self.invulnerable - dt)
-        if self.move_left > 1e-9:
-            used = min(dt, self.move_left)
-            self.move_left = max(0.0, self.move_left - used)
-            t = 1.0 - self.move_left / LANE_CHANGE_SECONDS
-            smooth = t * t * (3 - 2 * t)
-            self.x = self.start_x + (LANES[self.lane] - self.start_x) * smooth
-            if self.move_left <= 1e-9:
-                self.move_left = 0.0
-                self.x = LANES[self.lane]
-                # 이동 완료 시 현재 적재량 기준으로 쿨타임을 시작한다.
-                self.cooldown_period = COOLDOWNS[self.boxes]
-                self.cooldown = max(0.0, self.cooldown_period - (dt - used))
+    def step(self,dt,steer=0):
+        for name in ('invulnerable','oil','light','boost','boost_cd','dodge_cd'):
+            setattr(self,name,max(0.,getattr(self,name)-dt))
+        cap=STEER_SPEED[max(1,self.boxes)]/math.sqrt(self.factor)
+        if self.dodge_left>0:
+            self.vx=self.dodge_dir*DODGE_SPEED
+            self.dodge_left=max(0.,self.dodge_left-dt)
+            self.dodge=bool(self.dodge_left)
+            if not self.dodge:self.vx=self.dodge_dir*cap
         else:
-            self.cooldown = max(0.0, self.cooldown - dt)
-
-    def hit(self):
-        if self.invulnerable > 1e-9:
-            return False
-        self.health = max(0, self.health - 1)
-        self.boxes = max(0, self.boxes - 1)
-        self.invulnerable = INVULNERABLE_SECONDS
-        return True
+            target=steer*cap
+            accel=(1900-155*self.boxes)/(1.5 if self.oil else 1.)
+            if self.shop:accel*=1.18
+            if not steer:accel*=1.5
+            self.vx+=max(-accel*dt,min(accel*dt,target-self.vx))
+        dest=self.x+self.vx*dt
+        self.x=min(ROAD_MAX,max(ROAD_MIN,dest))
+        if self.x!=dest:
+            self.vx=0.
+            self.dodge_left=0.
+            self.dodge=False
+        self.lane=min(range(3),key=lambda lane:abs(LANES[lane]-self.x))
 
 
 DEBRIS_TIME = .62
