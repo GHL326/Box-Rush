@@ -180,6 +180,39 @@ class Renderer:
         self.button('Main Menu',left,112,291,g.menu_index==1)
         self.text('UP / DOWN   SELECT    ENTER   OK',left,70,13,MUTED)
 
+    def dispatch(self,g,state):
+        self.scenery(g.scroll)
+        self.image('title_edge',400,300,800,600)
+        self.truck(555,250,g.selected if state=='select' else g.player.boxes,1.5)
+        if state in ('parts','shop','serviced'):
+            from dataclasses import replace
+            preview=replace(g.player,part=g.part_pick,cargo_net=g.part_pick==1) if state=='parts' else g.player
+            self.player_trim(preview,555,250,g.total,g.first_box,1.5)
+        heading={'jobs':'Pick a Job','parts':'Pick a Part','select':'Choose Boxes','clear':'Stage Clear','shop':'Pit Stop','serviced':'Ready to Go'}[state]
+        self.strip(42,503)
+        self.text(heading,41,445,38)
+        if state in ('jobs','parts'):
+            options=JOBS if state=='jobs' else PARTS
+            for i,option in enumerate(options):
+                y=358-i*79
+                current=g.job if state=='jobs' else g.part_pick
+                self.button(option[0],43,y,290,current==i)
+                self.text(option[1],49,y-34,15,MUTED)
+        elif state=='select':
+            self.text(f'{g.selected} / 5',42,338,48,ORANGE)
+            self.text('UP / DOWN   CHANGE BOXES',45,283,18)
+            self.text('Quick steering' if g.selected<=2 else 'Heavy steering' if g.selected>=4 else 'Steady steering',45,239,16,MUTED)
+        elif state in ('shop','serviced'):
+            self.text(f'Life {g.player.health}/3    Boxes {g.player.boxes}/5',42,381,18)
+            for i,label in enumerate(('Fix Truck','Add Boxes','Add Shield','Lighter Truck')):
+                active=i==g.choice
+                suffix=' - Done' if active and state=='serviced' else ' - Full' if state=='shop' and not g.service_available()[i] else ''
+                self.button(label+suffix,43,310-43*i,295,active)
+        else:
+            self.text(f'{g.stage} / 3',42,338,48,ORANGE)
+            self.text(f'Boxes {g.player.boxes}    Score {g.score:,}',43,260,20)
+        self.text({'jobs':'ENTER   CHOOSE','parts':'ENTER   FIT PART','select':'ENTER   DRIVE','shop':'UP / DOWN   SELECT    ENTER   OK','serviced':'ENTER   NEXT STAGE','clear':'ENTER   PIT STOP'}[state],43,86,18,ORANGE)
+
     def play(self,g,hud=True):
         pl=g.player
         ending=g.state=='dying' or (g.state=='result' and not g.success)
