@@ -88,6 +88,17 @@ class Renderer:
         self.rect(230, y - 25, 340, 50, (234, 124, 43))
         self.text(text, 400, y, 18, NAVY, center=True)
 
+    def route_entry(self,g):
+        self.scenery(112)
+        self.plate(171,115,458,365)
+        self.text('Route Code',208,423,38)
+        self.text('Enter the code from a result screen.',208,368,18,MUTED)
+        self.rect(208,276,380,54,(31,50,66))
+        self.text(g.route_input or VERSION+'-_______',225,303,22,WHITE if g.route_input else MUTED)
+        if g.route_error:self.text(g.route_error,208,244,16,RED)
+        self.text('F2   PASTE     ENTER   DRIVE',208,191,16,ORANGE)
+        self.text('ESC   BACK',208,151,14,MUTED)
+
     def mirror(self,g):
         x,y,w,h=267,550,266,47
         self.image('dash_mirror',400,y+h/2,w,h)
