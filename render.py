@@ -218,6 +218,20 @@ class Renderer:
         elif pl.brake_needs_press and 'down' in g.held:
             label='TAP DOWN'
         self.meter(194,'dash_disc',label,'DOWN',heat,color)
+        x=194+36+round(149*BRAKE_UNLOCK_HEAT)
+        if pl.brake_locked:
+            self.rect(x,11,2,14,WHITE)
+        self.meter(397,'dash_dodge','DODGE','SHIFT',pl.dodge_fill,
+                   (117,221,197),ready=not pl.dodge_cd)
+        label='BOOST ON' if pl.boost else 'CHARGING' if pl.boost_cd else 'BOOST'
+        self.meter(600,'dash_turbo',label,'SPACE',pl.boost_fill,
+                   ORANGE if pl.boost else (143,197,224) if pl.boost_cd else GREEN,
+                   ready=not pl.boost_cd,running=bool(pl.boost))
+        # Temporary effects live in the shoulder, clear of the truck and its pursuer.
+        if pl.shield:self.sprite('item_shield',21,80,23,25)
+        if pl.light or pl.shop:self.sprite('item_lightweight',49,80,22,25)
+        if pl.oil:self.text('OIL',82,80,15,ORANGE)
+
     def close(self):
         self.images.clear()
         for font in (*self.fonts.values(),*self.digits.values()):p.TTF_CloseFont(font.font)
