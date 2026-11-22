@@ -90,6 +90,8 @@ class Renderer:
 
     def player_trim(self,pl,x,y,t,first_box=False,scale=1.,angle=0.,show_cargo=True):
         sin_a,cos_a=math.sin(angle),math.cos(angle)
+        def point(dx,dy):
+            return (x+(dx*cos_a-dy*sin_a)*scale,y+(dx*sin_a+dy*cos_a)*scale)
     def place_sign(self,label,x,y):
         self.plate(x-81,y-15,162,30)
         self.text(label,x,y,15,WHITE,True)
