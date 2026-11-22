@@ -185,6 +185,53 @@ class Renderer:
             self.sprite(debris.kind,x,y,width,height,debris.direction*5*t,min(1.,(1-t)*3))
             if t<.34:
                 self.sprite('impact',debris.x,debris.y,66,56,0,.8*(1-t/.34))
+        if ending:
+            self.ending_truck(g)
+        else:
+            if g.travel>1:
+                self.sprite('speed_line',168,310,38,165,math.pi/2,.7)
+                self.sprite('speed_line',632,220,38,165,math.pi/2,.7)
+            if pl.boost:self.sprite('boost',pl.x,PLAYER_Y-74,35,62)
+            angle=-pl.vx*.00036
+            j=math.sin(g.total*100)*SHAKE if pl.invulnerable>.78 else 0
+            if pl.shield:self.sprite('shield_effect',pl.x,PLAYER_Y+28,102,105,0,.38)
+            if pl.health==1:
+                self.sprite('smoke',pl.x+24+4*math.sin(g.total*5),PLAYER_Y+54,28,31,0,.34)
+            if g.state=='result' or not pl.invulnerable or int(pl.invulnerable*14)%2==0:
+                self.sprite('truck',pl.x+j,PLAYER_Y,*PLAYER_SIZE,angle)
+                for dx,dy in [(-10,4),(10,4),(-10,-15),(10,-15),(0,-34)][:pl.boxes]:
+                    self.sprite('box',pl.x+j+dx*math.cos(angle)-dy*math.sin(angle),
+                                PLAYER_Y+dx*math.sin(angle)+dy*math.cos(angle),18,18,angle)
+                self.player_trim(pl,pl.x+j,PLAYER_Y,g.total,g.first_box,angle=angle)
+
+            for key,x,y,t in g.effects:
+                if key=='pickup':
+                    for i in range(5):
+                        angle=i*2*math.pi/5
+                        self.sprite('impact',x+math.cos(angle)*(1-t)*48,y+math.sin(angle)*(1-t)*48,14,14,angle,t*2)
+                if key=='ghost':self.sprite('truck',x,y,*PLAYER_SIZE,0,min(.6,t*2))
+                if key=='impact':
+                    self.sprite('impact',x,y,92,75)
+                    self.sprite('smoke',x+17,y-19,58,50,0,.65)
+                if key=='box':self.sprite('box',x+(1-2*t)*70,y+(1-2*t)*100,30,30,t*8)
+        if hud and not ending:
+            # Compact lane flags sit in the HUD gutter, outside the traffic.
+            for x,(number,lure,_) in warnings.items():
+                self.rect(x-33,506,66,24,(110,32,25))
+                self.text(f'HIT {number}' if number else 'LOCKED' if lure else 'WATCH',x,518,14,WHITE,True)
+        if not hud or ending:return
+        self.instruments(g)
+        notice=g.message if g.message_time else 'Boss incoming' if g.stage==3 and g.boss_signal and not g.boss else ''
+        if notice:
+            lines=wrap(notice,18)
+            height=14+18*len(lines)
+            self.plate(4,536-height,143,height)
+            for row,line in enumerate(lines):
+                self.text(line,14,522-18*row,15,WHITE)
+        if g.debug:self.text(f'FPS {getattr(self,"fps",0):.0f}',32,497,14)
+        if g.debug:
+            w,h=PLAYER_HITBOX
+            p.draw_rectangle(pl.x-w/2,PLAYER_Y-h/2,pl.x+w/2,PLAYER_Y+h/2,0,240,160)
     def meter(self, x, icon, label, key, fill, color, *, ready=False, running=False):
         self.image(icon,x+15,27,29,29)
         start=x+36
