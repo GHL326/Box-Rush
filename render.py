@@ -207,6 +207,17 @@ class Renderer:
         for i in range(INITIAL_HEALTH):
             self.rect(53+i*25,32,20,8,((239,129,94) if pl.health==1 else GREEN)
                       if i<pl.health else (72,87,98))
+        self.image('box',30,14,20,20)
+        self.text(f'{pl.boxes} / {MAX_BOXES}',53,15,16)
+        heat=pl.brake_heat
+        label='BRAKE HEAT'
+        color=(110,204,235) if heat<.5 else ORANGE if heat<.8 else RED
+        if pl.brake_locked:
+            label='OVERHEAT' if heat>.85 else 'COOLING'
+            color=RED
+        elif pl.brake_needs_press and 'down' in g.held:
+            label='TAP DOWN'
+        self.meter(194,'dash_disc',label,'DOWN',heat,color)
     def close(self):
         self.images.clear()
         for font in (*self.fonts.values(),*self.digits.values()):p.TTF_CloseFont(font.font)
