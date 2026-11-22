@@ -125,6 +125,22 @@ class Renderer:
         self.rect(wx-12,wy-15,24,30,(23,42,57))
         self.rect(wx-8,wy-11,16,23,(66,127,149))
         self.rect(wx-8,wy-24+sway,6,10,(28,34,45))
+        self.rect(wx+2,wy-24-sway,6,10,(28,34,45))
+        self.rect(wx-7,wy+13,14,11,(236,180,136))
+        self.rect(wx-10,wy+22,20,6,ORANGE)
+        self.rect(wx-5,wy+26,11,3,(255,200,106))
+        for index in range(handed):
+            self.sprite('box',613+(index%3)*26,229+(index//3)*20,22,22)
+        if transferring:
+            f=((t-2.24)%.26)/.26
+            self.sprite('box',truck_x+(wx-truck_x)*f,truck_y-18+f*15,19,19)
+        if g.state=='arriving':
+            self.plate(31,434,282,115)
+            self.text('Delivered!',55,504,36)
+            self.text(f'{box_count} box'+('' if box_count==1 else 'es')+' safe',56,458,17,GREEN)
+            self.text('ENTER   SKIP',613,71,16,ORANGE)
+
+
     def draw(self,g):
         p.clear_canvas()
         if g.state=='title':self.title(g)
