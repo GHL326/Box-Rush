@@ -88,6 +88,11 @@ class Renderer:
         self.rect(230, y - 25, 340, 50, (234, 124, 43))
         self.text(text, 400, y, 18, NAVY, center=True)
 
+    def mirror(self,g):
+        x,y,w,h=267,550,266,47
+        self.image('dash_mirror',400,y+h/2,w,h)
+        self.text('REAR',x+14,y+34,12,MUTED)
+        left,right=x+48,x+w-48
     def player_trim(self,pl,x,y,t,first_box=False,scale=1.,angle=0.,show_cargo=True):
         sin_a,cos_a=math.sin(angle),math.cos(angle)
         def point(dx,dy):
