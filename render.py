@@ -95,6 +95,23 @@ class Renderer:
         left,right=x+48,x+w-48
         def project(px):
             return left+(right-left)*(min(ROAD_MAX,max(ROAD_MIN,px))-ROAD_MIN)/(ROAD_MAX-ROAD_MIN)
+        for ratio in (1/3,2/3):
+            self.rect(left+(right-left)*ratio,y+10,1,25,(60,76,89))
+        for enemy in g.enemies:
+            if enemy.kind not in ('chaser','thief') or enemy.y>=PLAYER_Y or enemy.state=='EXIT':
+                continue
+            locked=enemy.state=='WARNING' and enemy.lock_x is not None
+            px=project(enemy.lock_x if locked else enemy.x)
+            close=max(0.,min(1.,1-(PLAYER_Y-enemy.y)/155))
+            size=12+17*close
+            py=y+23
+            key='enemy_'+enemy.kind
+            self.sprite(key,px,py,size,max(13,size*1.07),math.pi)
+            if locked:
+                self.rect(px-13,y+8,26,2,ORANGE)
+                if enemy.timer>getattr(enemy,'warning_length',WARNING)-.24:
+                    for dx in (-5,5):self.rect(px+dx-2,py-9,4,4,(255,240,157))
+
     def player_trim(self,pl,x,y,t,first_box=False,scale=1.,angle=0.,show_cargo=True):
         sin_a,cos_a=math.sin(angle),math.cos(angle)
         def point(dx,dy):
