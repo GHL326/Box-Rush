@@ -24,3 +24,7 @@ class Object:
             return (LANES[self.lane]+self.offset)*(1-t)+(LANES[self.target]+self.target_offset)*t
         return LANES[self.lane]+self.offset
 
+    @property
+    def lanes(self):
+        return {self.lane} if self.target < 0 else {self.lane,self.target}
+
