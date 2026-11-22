@@ -56,5 +56,5 @@ def main():
         p.close_canvas()
 
 
-if __name__ == '__main__':
-    main()
+if __name__=='__main__':main()
+
