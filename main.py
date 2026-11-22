@@ -23,12 +23,18 @@ def handle_events(events, game, api):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='박스 러시 · Python + pico2d')
-    parser.add_argument('--test-mode', action='store_true', help='구간 시간만 3초로 단축')
-    args = parser.parse_args()
+    parser=argparse.ArgumentParser(description='Box Rush playtest')
+    for name in ('test-mode','boss','debug','god'):
+        parser.add_argument('--'+name,action='store_true')
+    parser.add_argument('--stage',type=int,choices=(1,2,3))
+    parser.add_argument('--enemy',choices=ENEMIES)
+    parser.add_argument('--item',choices=ITEMS)
+    parser.add_argument('--pattern',choices=PATTERNS)
+    parser.add_argument('--seed',type=int)
+    parser.add_argument('--scene',choices=('lure','pit','arrival'),help='Jump to a playtest scene')
+    args=parser.parse_args()
     import pico2d as p
     from render import Renderer
-
     from sound import Audio
     g=Game(args.seed,args.test_mode,args.god)
     g.debug=args.debug
