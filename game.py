@@ -31,6 +31,19 @@ class Player:
     brake_locked:bool=False
     brake_needs_press:bool=False
 
+    def update_brake(self, held, dt):
+        if held and not (self.brake_locked or self.brake_needs_press or self.boost):
+            self.brake_heat = min(1., self.brake_heat + BRAKE_HEAT_RATE * dt)
+            if self.brake_heat >= 1. - 1e-9:
+                self.brake_heat = 1.
+                self.brake_locked = self.brake_needs_press = True
+                return False
+            return True
+        self.brake_heat = max(0., self.brake_heat - BRAKE_COOL_RATE * dt)
+        if self.brake_locked and self.brake_heat <= BRAKE_UNLOCK_HEAT + 1e-9:
+            self.brake_locked = False
+        return False
+
     def move(self,d,emergency):
         if not emergency or self.dodge_cd:
             return False
