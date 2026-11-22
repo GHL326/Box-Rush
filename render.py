@@ -146,6 +146,45 @@ class Renderer:
                     self.rect(95,y,8,76,(86,87,90))
                     self.rect(102,y+55,10,12,ORANGE if int(g.total*3)%2 else RED)
                     self.rect(690,y,8,76,(86,87,90))
+        if g.stage==3:p.draw_rectangle(0,0,800,600,13,16,40,48,filled=True)
+        self.road_details(g,drift)
+        warnings={}
+        if not ending:
+            for enemy in g.enemies:
+                if enemy.state!='WARNING':
+                    continue
+                for index,x in enumerate(enemy.target_positions(),1):
+                    warnings.setdefault(x,(index if enemy.attack=='volley' else None,enemy.lure,66 if enemy.kind=='boss' else 53))
+        for x,(_,_,radius) in warnings.items():
+            low,high=max(180,x-radius),min(620,x+radius)
+            p.draw_rectangle(low,80,high,532,235,49,34,28,filled=True)
+            for edge in (low,high):
+                self.rect(edge,80,3,452,(184,66,52))
+        for o in g.objects:
+            key='item_'+o.kind if o.kind in ITEMS else o.kind
+            sz=SIZE.get(o.kind,(48,48))
+            if o.kind in ITEMS:
+                scale=1+.1*math.sin(g.total*7)
+                sz=(48*scale,48*scale)
+            self.sprite(key,o.x,o.y-drift,*sz)
+            if o.target>=0 and int(g.total*8)%2:self.rect(o.x+(22 if LANES[o.target]+o.target_offset>LANES[o.lane]+o.offset else -27),o.y,8,12,ORANGE)
+            if g.debug:
+                w,h=HIT.get(o.kind,(40,40))
+                p.draw_rectangle(o.x-w/2,o.y-h/2,o.x+w/2,o.y+h/2,0,255,120)
+        for e in g.enemies:
+            self.enemy_sprite(e,g.objects,pl,ending)
+            if e.state=='WARNING' and not ending:
+                if e.kind=='blocker' and int(g.total*8)%2:self.rect(e.x+(32 if e.target_positions()[0]>e.x else -40),e.y,10,14,ORANGE)
+            if e.kind=='thief' and e.state=='ATTACK':self.rect(e.x-22,e.y+62,44*min(1,e.steal/.65),5,RED)
+            if g.debug:self.text(e.state,e.x,e.y,12,WHITE,True)
+        for debris in g.debris:
+            t=debris.age/DEBRIS_TIME
+            x=debris.x+debris.direction*(215 if debris.kind=='box' else 155)*t
+            y=debris.y+debris.travel_y*70*t+58*math.sin(math.pi*t)
+            width,height=SIZE[debris.kind]
+            self.sprite(debris.kind,x,y,width,height,debris.direction*5*t,min(1.,(1-t)*3))
+            if t<.34:
+                self.sprite('impact',debris.x,debris.y,66,56,0,.8*(1-t/.34))
     def meter(self, x, icon, label, key, fill, color, *, ready=False, running=False):
         self.image(icon,x+15,27,29,29)
         start=x+36
