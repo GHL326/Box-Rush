@@ -79,6 +79,7 @@ class Renderer:
             self.image('cone', 124, y + 90, 24, 30)
             self.image('cone', 683, y + 12, 24, 30)
 
+
     def sprite(self,key,x,y,w,h,angle=0,alpha=1):
         im=self.images[key]
         scale=min(w/im.w,h/im.h)
