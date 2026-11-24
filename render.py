@@ -38,10 +38,27 @@ def find_font():
 
 class Renderer:
     def __init__(self, test_mode=False):
-        self.images = {name: p.load_image(str(ROOT / 'resources' / f'{name}.png'))
-                       for name in ('road', 'truck', 'box', 'barrier', 'tree', 'cone', 'panel', 'ui_background')}
+        # 도로가 경고색 아래로 비치도록 도형에도 SDL 알파 혼합을 적용한다.
+        import importlib
+        backend=importlib.import_module('pico2d.pico2d')
+        p.SDL_SetRenderDrawBlendMode(backend.renderer,p.SDL_BLENDMODE_BLEND)
+        self.images = {f.stem:p.load_image(str(f)) for f in (ROOT/'resources').glob('*.png')}
         font_path = find_font()
-        self.fonts = {size: p.load_font(font_path, size) for size in (12, 14, 16, 18, 22, 28, 36, 56)}
+        from sdl2.sdlttf import TTF_SetFontStyle, TTF_STYLE_BOLD, TTF_OpenFontIndex
+        sizes=(12,13,14,15,16,17,18,20,22,28,32,36,38,48,56)
+        self.fonts={size:p.load_font(font_path,size) for size in sizes}
+        number_path=Path(os.environ.get('WINDIR','C:/Windows'))/'Fonts'/'consolab.ttf'
+        self.digits={size:p.load_font(str(number_path),size) for size in sizes} if number_path.is_file() else {}
+        for size,font in self.fonts.items():
+            # Windows Noto Sans KR VF의 기본 두께는 Thin. 실제 Medium/Bold 인스턴스를 연다.
+            face=None
+            if Path(font_path).name.lower()=='notosanskr-vf.ttf':
+                face=TTF_OpenFontIndex(font_path.encode('utf-8'),size,(6 if size>=20 else 5)<<16)
+            if face:
+                p.TTF_CloseFont(font.font)
+                font.font=face
+            elif size>=20 and Path(font_path).name.lower()!='bahnschrift.ttf':
+                TTF_SetFontStyle(font.font,TTF_STYLE_BOLD)
         self.test_mode = test_mode
 
     def text(self, value, x, y, size=18, color=WHITE, center=False):
