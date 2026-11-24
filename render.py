@@ -25,6 +25,8 @@ def find_font():
     candidates = [
         os.environ.get('BOX_RUSH_FONT', ''),
         str(ROOT / 'resources' / 'font.ttf'),
+        str(Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts' / 'bahnschrift.ttf'),
+        str(Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts' / 'NotoSansKR-VF.ttf'),
         str(Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts' / 'malgun.ttf'),
         '/usr/share/fonts/truetype/nanum/NanumGothic.ttf',
         '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
