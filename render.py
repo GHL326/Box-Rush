@@ -79,10 +79,12 @@ class Renderer:
             self.image('cone', 124, y + 90, 24, 30)
             self.image('cone', 683, y + 12, 24, 30)
 
-    def footer(self, text='ESC  종료'):
-        self.text(text, 400, 28, 14, MUTED, center=True)
-        if self.test_mode:
-            self.text('테스트 모드 · 구간 3초', 400, 575, 14, ORANGE, center=True)
+    def sprite(self,key,x,y,w,h,angle=0,alpha=1):
+        im=self.images[key]
+        scale=min(w/im.w,h/im.h)
+        im.opacify(alpha)
+        im.rotate_draw(angle,x,y,im.w*scale,im.h*scale)
+        im.opacify(1.)
 
     def button(self,label,x,y,width,active):
         if active:
