@@ -45,7 +45,9 @@ class Renderer:
         self.test_mode = test_mode
 
     def text(self, value, x, y, size=18, color=WHITE, center=False):
-        font = self.fonts[size]
+        chars=str(value)
+        numeric=all(c in '0123456789.,:/-+ xSABCD' for c in chars)
+        font=(self.digits if numeric and self.digits else self.fonts)[size]
         if center:
             width, height = ctypes.c_int(), ctypes.c_int()
             TTF_SizeUTF8(font.font, str(value).encode('utf-8'), ctypes.byref(width), ctypes.byref(height))
