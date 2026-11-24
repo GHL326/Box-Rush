@@ -1,16 +1,16 @@
-"""이미지를 한 번 로드하고 각 상태의 화면을 그린다. 좌표 원점은 왼쪽 아래."""
+"""이미지를 한 번 로드하고 각 상태의 화면을 그린다. 좌표 원PTS은 왼쪽 아래."""
 import ctypes
 import math
 import os
+from textwrap import wrap
 from pathlib import Path
 
 import pico2d as p
 from sdl2.sdlttf import TTF_SizeUTF8
 
-from config import (
-    COOLDOWNS, INITIAL_HEALTH, OBSTACLE_SIZES, PLAYER_SIZE, PLAYER_Y,
-    POINTS_PER_BOX, TARGET_SCORE,
-)
+from config import *
+from game import DEBRIS_TIME
+from route import JOBS, PARTS, VERSION
 
 ROOT = Path(__file__).resolve().parent
 WHITE = (246, 242, 229)
