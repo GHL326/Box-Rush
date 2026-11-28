@@ -12,3 +12,7 @@ ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 VERSION = 'B2'
 
 
+def new_seed():
+    return randbits(25)
+
+
