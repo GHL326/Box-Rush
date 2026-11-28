@@ -23,3 +23,18 @@ def encode(seed, job, boxes):
     return VERSION + '-' + digits + check
 
 
+def decode(raw):
+    code = raw.strip().upper().replace('-', '').replace(' ', '')
+    if len(code) != 9 or code[:2] != VERSION or any(c not in ALPHABET for c in code[2:]):
+        raise ValueError('Enter a valid B2 route code.')
+    value = 0
+    for char in code[2:-1]:
+        value = value * 32 + ALPHABET.index(char)
+    seed, load = divmod(value, 32)
+    job, boxes = divmod(load, 8)
+    if job >= len(JOBS) or boxes not in range(1, 6) or JOBS[job][2] not in (None, boxes):
+        raise ValueError('Enter a valid B2 route code.')
+    if encode(seed, job, boxes).replace('-', '') != code:
+        raise ValueError('Check the route code and try again.')
+    return seed, job, boxes
+
