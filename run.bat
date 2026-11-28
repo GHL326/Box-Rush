@@ -1,9 +1,14 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-if not exist ".venv\Scripts\python.exe" (
+set "GAMEPY=%~dp0.venv\Scripts\python.exe"
+if not exist "%GAMEPY%" set "GAMEPY=%USERPROFILE%\OneDrive\Desktop\Box-Rush-main\.venv\Scripts\python.exe"
+if not exist "%GAMEPY%" (
  echo Run setup.bat first.
  pause
  exit /b 1
 )
-".venv\Scripts\python.exe" main.py
+set PYTHONUTF8=1
+"%GAMEPY%" -B "%~dp0main.py" %*
 if errorlevel 1 pause
+
