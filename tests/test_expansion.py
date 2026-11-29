@@ -50,3 +50,10 @@ class ExpansionTest(unittest.TestCase):
         g.damage('box')
         self.assertTrue(g.first_box)
         self.assertEqual(g.player.boxes,1)
+        g.pickup('repair')
+        self.assertEqual(g.player.health,3)
+        g.finish(True)
+        self.assertTrue(g.job_ok)
+        score=g.score
+        g.update(.7)
+        g.command('enter')
