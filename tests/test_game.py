@@ -53,3 +53,12 @@ class PlayTests(unittest.TestCase):
         g.damage('barrier')
         g.pickup('repair')
         g.pickup('cargo')
+        self.assertEqual((g.player.health,g.player.boxes),(3,3))
+        g.pickup('lightweight')
+        self.assertAlmostEqual(g.player.factor,.5)
+        g.player.invulnerable=0
+        g.damage('oil')
+        self.assertAlmostEqual(g.player.factor,.75)
+        g.player.step(5)
+        self.assertEqual(g.player.factor,1.)
+
