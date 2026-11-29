@@ -87,3 +87,6 @@ def main():
         save(name,ambience(hz,pulse))
 
 
+if __name__=='__main__':
+    main()
+
