@@ -27,3 +27,11 @@ class Encounters(unittest.TestCase):
                     self.assertEqual(e.lock_x,locked)
                 if e.round:break
             self.assertEqual(g.hits,0)
+    def test_thief_and_boost(self):
+        for boost in (False,True):
+            g=self.game('thief')
+            e=g.enemies[0]
+            for _ in range(600):
+                if e.state=='WARNING' and boost:g.command('space')
+                if e.step(g,.01) or e.round:break
+            self.assertEqual((g.player.boxes,g.player.health),(3 if boost else 2,3))
