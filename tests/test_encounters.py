@@ -72,3 +72,12 @@ class Encounters(unittest.TestCase):
         self.assertFalse(g.braking)
         g.update(.3)
         self.assertLess(g.player.brake_heat,BRAKE_UNLOCK_HEAT)
+        self.assertFalse(g.player.brake_locked)
+        self.assertEqual(g.travel,1)
+        self.assertEqual(g.events.count('brake_hot'),1)
+        g.held.clear()
+        g.held.add('down')
+        g.command('down')
+        g.update(STEP)
+        self.assertEqual(g.travel,BRAKE)
+
