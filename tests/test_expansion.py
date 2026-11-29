@@ -57,3 +57,12 @@ class ExpansionTest(unittest.TestCase):
         score=g.score
         g.update(.7)
         g.command('enter')
+        self.assertEqual((g.state,g.score),('result',score))
+        g.command('r')
+        self.assertEqual((g.job,g.player.boxes,g.player.part),(1,1,-1))
+        g.begin_run(55,2,5)
+        g.player.boxes=2
+        g.finish(True)
+        self.assertTrue(g.success)
+        self.assertFalse(g.job_ok)
+
