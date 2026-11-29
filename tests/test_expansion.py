@@ -109,3 +109,15 @@ class ExpansionTest(unittest.TestCase):
             a,b=pattern('double',rng,360)
             self.assertGreaterEqual(abs(a.x-b.x),122)
 
+    def test_edges_are_drivable_and_have_hazards(self):
+        for limit,direction in ((ROAD_MIN,-1),(ROAD_MAX,1)):
+            g=Game(12)
+            g.start()
+            g.spawn=g.next_enemy=999
+            g.held={'right' if direction>0 else 'left'}
+            g.update(2)
+            self.assertEqual(g.player.x,limit)
+            g.objects.append(Object('barrier',1,325,offset=direction*168))
+            g.update(1)
+            self.assertEqual(g.player.health,2)
+
