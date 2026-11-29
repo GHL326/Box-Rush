@@ -34,3 +34,11 @@ class ExpansionTest(unittest.TestCase):
         self.assertEqual(g.lure_status,'passed')
         self.assertEqual((g.player.health,g.player.boxes),(3,5))
 
+    def test_jobs_and_parts(self):
+        g=Game(55)
+        g.begin_run(55,1,1)
+        g.pickup('cargo')
+        g.player.cargo_net=True
+        g.player.shield=True
+        g.damage('barrier')
+        self.assertTrue(g.player.cargo_net)
