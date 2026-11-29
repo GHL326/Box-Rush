@@ -127,3 +127,11 @@ class PlayTests(unittest.TestCase):
                 if e.round:break
             self.assertTrue({'SPAWN','SEARCH','WARNING','ATTACK'}<=seen)
 
+    def test_frame_rates(self):
+        values=[]
+        for fps in (30,60,120):
+            g=self.start(2)
+            for _ in range(3*fps):g.update(1/fps)
+            values.append((round(g.scroll),g.score,len(g.objects)))
+        self.assertEqual(len(set(values)),1)
+
