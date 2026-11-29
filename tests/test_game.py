@@ -92,3 +92,14 @@ class PlayTests(unittest.TestCase):
         g.update(2)
         self.assertEqual(g.travel,1)
 
+    def test_safe(self):
+        p=Player(boxes=5)
+        self.assertFalse(reachable(p,[(.01,1,342,458)]))
+        self.assertFalse(reachable(p,[(2,3,ROAD_MIN-1,ROAD_MAX+1)]))
+        self.assertFalse(reachable(p,[(1,2,320,ROAD_MAX+1),(2.1,3.1,ROAD_MIN-1,480)]))
+        for seed in range(40):
+            g=self.start(3,seed)
+            g.player.boxes=5
+            for name in PATTERNS:
+                if g.spawn_pattern(name):self.assertTrue(g.safe([]))
+
