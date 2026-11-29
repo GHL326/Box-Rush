@@ -112,3 +112,18 @@ class PlayTests(unittest.TestCase):
         g.update(.1)
         self.assertEqual(g.score,30)
 
+    def test_fsm(self):
+        for kind in (*ENEMIES,'boss'):
+            g=self.start(3)
+            g.god=True
+            e=Enemy(kind,0)
+            g.enemies=[e]
+            seen=set()
+            for i in range(1200):
+                seen.add(e.state)
+                e.step(g,1/120)
+                if e.state=='WARNING':
+                    self.assertTrue(e.targets)
+                if e.round:break
+            self.assertTrue({'SPAWN','SEARCH','WARNING','ATTACK'}<=seen)
+
