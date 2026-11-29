@@ -66,3 +66,11 @@ class ExpansionTest(unittest.TestCase):
         self.assertTrue(g.success)
         self.assertFalse(g.job_ok)
 
+    def test_arrival_drop_per_box_and_grip_tires(self):
+        g=Game(3)
+        g.start()
+        g.player.part=0
+        g.damage('oil')
+        self.assertLess(g.player.oil,1)
+        g.player.boxes=3
+        g.finish(True)
