@@ -44,3 +44,12 @@ class PlayTests(unittest.TestCase):
             self.assertEqual(p.x,ROAD_MIN)
         self.assertEqual(distances,sorted(set(distances),reverse=True))
 
+    def test_consumables(self):
+        g=self.start()
+        g.pickup('shield')
+        g.damage('barrier')
+        self.assertEqual((g.player.health,g.player.boxes,g.player.shield),(3,3,False))
+        g.player.invulnerable=0
+        g.damage('barrier')
+        g.pickup('repair')
+        g.pickup('cargo')
