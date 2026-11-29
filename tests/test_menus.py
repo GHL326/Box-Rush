@@ -80,3 +80,17 @@ class MenuTests(unittest.TestCase):
                 g.update(10)
                 self.assertEqual(g.events.count('game_over'),1)
 
+    def test_replay_and_home(self):
+        for home in (True,False):
+            g=self.driving()
+            g.player.boxes=1
+            g.damage('box')
+            g.update(2)
+            if home:g.command('down')
+            g.command('enter')
+            self.assertEqual((g.state,g.elapsed,g.hits),('title' if home else 'play',0,0))
+        g=Game()
+        g.command('up')
+        g.command('enter')
+        self.assertTrue(g.quit_requested)
+
