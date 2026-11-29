@@ -98,3 +98,14 @@ class ExpansionTest(unittest.TestCase):
             states.append((g.route_code,g.player.x,g.score,g.elapsed,g.objects,g.rng.getstate()))
         self.assertTrue(all(s==states[0] for s in states))
 
+    def test_pattern_positions_cover_gaps_between_old_lanes(self):
+        from random import Random
+        rng=Random(234)
+        centers=[o.x for _ in range(45) for o in pattern('single',rng,360)]
+        self.assertTrue(any(292<x<344 for x in centers))
+        self.assertTrue(any(456<x<508 for x in centers))
+        self.assertTrue(all(ROAD_MIN<x<ROAD_MAX for x in centers))
+        for _ in range(24):
+            a,b=pattern('double',rng,360)
+            self.assertGreaterEqual(abs(a.x-b.x),122)
+
