@@ -109,3 +109,9 @@ class Encounters(unittest.TestCase):
         self.assertAlmostEqual(pl.boost_fill,.5)
         def gauges():
             return pl.brake_heat,pl.brake_locked,pl.boost,pl.boost_fill,pl.dodge_fill
+        snapshot=gauges()
+        g.command('esc')
+        g.update(12.)
+        self.assertEqual(gauges(),snapshot)
+        g.command('esc')
+        g.update(.76)
