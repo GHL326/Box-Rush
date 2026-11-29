@@ -56,3 +56,11 @@ class Encounters(unittest.TestCase):
         g.objects=[Object('barrier',1,500)]
         self.assertFalse(e.lane_is_clear(g,0))
 
+    def test_heat_locks_brakes_and_requires_a_fresh_press_after_cooling(self):
+        g=self.game()
+        g.held={'down'}
+        g.update(1.9)
+        self.assertTrue(g.braking)
+        g.update(.1)
+        self.assertEqual((g.player.brake_heat,g.player.brake_locked,g.travel),(1,True,1))
+        g.held.clear()
