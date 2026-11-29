@@ -46,3 +46,13 @@ class Encounters(unittest.TestCase):
             self.assertEqual(e.attack,attack)
             if attack in ('thrower','double','volley'):
                 self.assertEqual([o.lane for o in g.objects],e.targets)
+    def test_lane_clearance_includes_incoming_and_moving_objects(self):
+        g=self.game()
+        g.objects=[Object('civilian_car',1,475,.73)]
+        self.assertFalse(g.safe([Object('box',1,520)]))
+        self.assertFalse(g.safe([Object('box',1,680)]))
+        self.assertTrue(g.safe([Object('box',2,680)]))
+        e=Enemy('chaser',1)
+        g.objects=[Object('barrier',1,500)]
+        self.assertFalse(e.lane_is_clear(g,0))
+
