@@ -72,3 +72,29 @@ class Audio:
         if silent and not self.silent:
             Mix_HaltChannel(-1)
         warning_live=any(e.kind=='chaser' and e.state in ('WARNING','ATTACK') for e in g.enemies)
+        if self.warning_channel>=0 and (not warning_live or silent or g.state!='play'):
+            from sdl2.sdlmixer import Mix_GetChunk
+            from ctypes import cast,c_void_p
+            if cast(Mix_GetChunk(self.warning_channel),c_void_p).value==cast(self.sfx['chaser_rev'].wav,c_void_p).value:
+                Mix_HaltChannel(self.warning_channel)
+            self.warning_channel=-1
+        self.silent = silent
+        self.update_engine(g, dt, silent)
+        if name != self.track:
+            if self.track in self.music:
+                self.music[self.track].stop()
+            self.track = name
+            if name in self.music:
+                self.music[name].repeat_play()
+        if name in self.music:
+            self.music[name].set_volume(round(self.bgm * (.37 if g.state == 'play' else .7)))
+        if not silent:
+            for key in dict.fromkeys(g.events):
+                if key in self.sfx and key not in ENGINE_LOOPS:
+                    wav = self.sfx[key]
+                    wav.set_volume(self.volume)
+                    if key=='chaser_rev':
+                        self.warning_channel=Mix_PlayChannel(-1,wav.wav,0)
+                    else:wav.play()
+        g.events.clear()
+
