@@ -73,3 +73,12 @@ class PlayTests(unittest.TestCase):
             g.update(DEATH_SECONDS)
             self.assertEqual((g.state,g.success),('result',False))
 
+    def test_inputs_pause(self):
+        g=self.start()
+        g.held={'down','up'}
+        g.update(.1)
+        self.assertEqual(g.travel,BRAKE)
+        g.command('space')
+        g.update(.2)
+        self.assertEqual(g.travel,BOOST)
+        g.command('space')
