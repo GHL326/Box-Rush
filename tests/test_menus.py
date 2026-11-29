@@ -42,3 +42,20 @@ class MenuTests(unittest.TestCase):
         g.update(.2)
         self.assertGreater(g.total,before[0])
 
+    def test_confirmation(self):
+        for index in (2,3):
+            g=self.driving()
+            g.command('esc')
+            for _ in range(index):g.command('down')
+            for cancel in ('esc','enter'):
+                g.command('enter')
+                self.assertEqual((g.state,g.confirm_index),('confirm',0))
+                g.command(cancel)
+                self.assertEqual((g.state,g.pause_index),('pause',index))
+                self.assertFalse(g.quit_requested)
+            g.command('enter')
+            g.command('down')
+            g.command('enter')
+            if index==2:self.assertEqual((g.state,g.score),('title',0))
+            else:self.assertTrue(g.quit_requested)
+
