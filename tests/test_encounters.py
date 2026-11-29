@@ -122,3 +122,23 @@ class Encounters(unittest.TestCase):
         self.assertEqual((pl.dodge_fill,pl.boost_fill),(1,1))
         g.retry()
         self.assertEqual((g.player.brake_heat,g.player.brake_needs_press),(0,False))
+    def test_shop_and_score_independence(self):
+        for choice in range(4):
+            g=self.game()
+            p=g.player
+            p.health,p.boxes=1,2
+            g.state='shop'
+            g.choice=choice
+            g.command('enter')
+            g.command('enter')
+            self.assertEqual(g.state,'parts')
+            g.command('enter')
+            self.assertEqual((g.state,g.stage),('play',2))
+            self.assertEqual((p.health,p.boxes,p.shield,p.shop),(1+int(choice==0),2+2*int(choice==1),choice==2,choice==3))
+        g.stage=3
+        g.start()
+        g.elapsed=g.duration-.01
+        g.score=-5000
+        g.update(.02)
+        self.assertTrue(g.success)
+
