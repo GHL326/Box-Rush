@@ -35,3 +35,30 @@ class Audio:
             except Exception as exc:
                 print('Could not load audio:', file.name, exc)
 
+    def update_engine(self, g, dt, silent):
+        driving = g.state == 'play' and not silent
+        if self.engine_running and driving and g.tunnel!=self.in_tunnel:
+            for i in range(len(ENGINE_LOOPS)):
+                Mix_HaltChannel(i)
+            self.engine_running=False
+        if driving and not self.engine_running:
+            self.in_tunnel=g.tunnel
+            for i, name in enumerate(ENGINE_LOOPS):
+                if self.in_tunnel:name='tunnel_'+name
+                if name in self.sfx:
+                    Mix_Volume(i, 0)
+                    Mix_PlayChannel(i, self.sfx[name].wav, -1)
+            self.engine_running = True
+        elif not driving and self.engine_running:
+            for i in range(len(ENGINE_LOOPS)):
+                Mix_HaltChannel(i)
+            self.levels = [0.] * len(ENGINE_LOOPS)
+            self.engine_running = False
+        if driving:
+            gear = 3 if g.travel >= BOOST else 2 if g.braking else 1 if g.travel >= ACCEL else 0
+            fade = min(1., dt * 10)
+            for i, level in enumerate(self.levels):
+                level += ((1. if i == gear else 0.) - level) * fade
+                self.levels[i] = level
+                Mix_Volume(i, round(self.volume * .64 * level))
+
