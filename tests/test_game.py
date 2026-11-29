@@ -11,3 +11,23 @@ class PlayTests(unittest.TestCase):
         g.start()
         return g
 
+    def test_route(self):
+        for seed in range(12):
+            g=Game(seed,god=True)
+            for _ in range(3):g.command('enter')
+            for stage in (1,2,3):
+                g.update(g.duration)
+                if stage<3:
+                    self.assertEqual(g.state,'clear')
+                    g.command('enter')
+                    g.choice=3
+                    g.command('enter')
+                    g.command('enter')
+                    if stage==1:g.command('enter')
+            self.assertTrue(g.success)
+            g.command('enter')
+            self.assertTrue(g.boss)
+            self.assertAlmostEqual(g.total,150,places=5)
+            g.command('r')
+            self.assertEqual((g.state,g.score,g.hits,g.player.health),('play',0,0,3))
+
