@@ -34,3 +34,11 @@ class MenuTests(unittest.TestCase):
         g.update(3)
         self.assertEqual(snapshot(),before)
         g.command('enter')
+        g.command('enter')
+        self.assertEqual((g.state,g.pause_index),('pause',1))
+        g.command('esc')
+        self.assertEqual(g.state,'play')
+        self.assertFalse(g.held)
+        g.update(.2)
+        self.assertGreater(g.total,before[0])
+
