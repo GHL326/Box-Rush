@@ -23,3 +23,14 @@ class ExpansionTest(unittest.TestCase):
         self.assertGreater(g.chase_break,2)
         self.assertIn('chaser_fade',g.events)
 
+    def test_leave_early(self):
+        g=Game(41)
+        g.start_practice()
+        g.update(3.5)
+        g.held.add('left')
+        g.update(.65)
+        g.held.clear()
+        g.update(2.2)
+        self.assertEqual(g.lure_status,'passed')
+        self.assertEqual((g.player.health,g.player.boxes),(3,5))
+
