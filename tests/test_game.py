@@ -103,3 +103,12 @@ class PlayTests(unittest.TestCase):
             for name in PATTERNS:
                 if g.spawn_pattern(name):self.assertTrue(g.safe([]))
 
+    def test_near(self):
+        g=self.start()
+        g.objects=[Object('box',0,PLAYER_Y)]
+        g.player.x=LANES[0]+52
+        g.update(1)
+        self.assertEqual((g.score,g.combo),(30,1))
+        g.update(.1)
+        self.assertEqual(g.score,30)
+
