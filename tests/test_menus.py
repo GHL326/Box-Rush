@@ -17,3 +17,11 @@ class MenuTests(unittest.TestCase):
         g.update(.2)
         return g
 
+    def test_pause_rules_freeze_and_return(self):
+        g=self.driving()
+        g.command('space')
+        g.held.add('up')
+        g.command('esc')
+        g.command('down')
+        g.command('enter')
+        self.assertEqual(g.state,'rules')
