@@ -56,3 +56,13 @@ def foley(length, kind, seed):
         yield start*sample*min(1, (length-t)*45)
 
 
+def ambience(root, pulse):
+    # Low, restrained underscore leaves space for tires and engine.
+    for i in range(8 * RATE):
+        t = i / RATE
+        pad = .10*m.sin(TAU*root*t + .22*m.sin(TAU*.25*t)) + .058*m.sin(TAU*(root+15)*t)
+        beat = (t*pulse) % 1
+        thud = .20*m.sin(TAU*45*t)*m.exp(-8*beat)*min(1,beat*35)
+        yield pad*(.7+.3*m.cos(TAU*.25*t))+thud
+
+
