@@ -20,3 +20,18 @@ class Audio:
         self.muted = False
         self.bgm, self.volume = MUSIC_VOLUME, SFX_VOLUME
         self.levels = [0.] * len(ENGINE_LOOPS)
+        self.engine_running = False
+        self.in_tunnel = False
+        self.last_tick = time.perf_counter()
+        self.silent = False
+        self.warning_channel = -1
+        Mix_ReserveChannels(len(ENGINE_LOOPS))
+        for file in (Path(__file__).parent / 'resources' / 'audio').glob('*.wav'):
+            try:
+                if file.stem in MUSIC:
+                    self.music[file.stem] = p.load_music(str(file))
+                else:
+                    self.sfx[file.stem] = p.load_wav(str(file))
+            except Exception as exc:
+                print('Could not load audio:', file.name, exc)
+
