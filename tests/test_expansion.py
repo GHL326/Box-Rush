@@ -15,3 +15,11 @@ class ExpansionTest(unittest.TestCase):
         self.assertEqual(chaser.lock_x,400)
         self.assertEqual(chaser.target_positions(),[400])
         g.held.add('right')
+        g.update(.58)
+        g.held.clear()
+        g.update(1.25)
+        self.assertEqual(g.lure_status,'hit')
+        self.assertEqual((g.player.health,g.player.boxes),(3,5))
+        self.assertGreater(g.chase_break,2)
+        self.assertIn('chaser_fade',g.events)
+
