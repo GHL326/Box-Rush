@@ -12,3 +12,20 @@ class RoadImpacts(unittest.TestCase):
         game.spawn=game.next_enemy=100
         return game
 
+    def test_enemy_knocks_solids_away_once(self):
+        for kind,event in [('box','enemy_box_hit'),('barrier','enemy_metal_hit'),
+                           ('civilian_car','enemy_metal_hit')]:
+            with self.subTest(kind=kind):
+                game=self.driving()
+                enemy=Enemy('blocker',0)
+                enemy.y=435
+                game.enemies=[enemy]
+                game.objects=[Object(kind,0,435)]
+                game.update(.04)
+                self.assertEqual(game.objects,[])
+                self.assertEqual(game.debris[0].kind,kind)
+                self.assertEqual(game.events,[event])
+                game.update(DEBRIS_TIME+.05)
+                self.assertEqual(game.debris,[])
+                self.assertEqual((game.events,game.score,game.player.health),([event],0,3))
+
