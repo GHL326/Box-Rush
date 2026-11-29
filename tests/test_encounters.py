@@ -35,3 +35,14 @@ class Encounters(unittest.TestCase):
                 if e.state=='WARNING' and boost:g.command('space')
                 if e.step(g,.01) or e.round:break
             self.assertEqual((g.player.boxes,g.player.health),(3 if boost else 2,3))
+    def test_thrower_and_boss(self):
+        for attack in ('thrower',*BOSS_PATTERNS):
+            g=self.game('thrower' if attack=='thrower' else 'boss')
+            e=g.enemies[0]
+            e.round=0 if attack=='thrower' else BOSS_PATTERNS.index(attack)
+            for _ in range(500):
+                e.step(g,.01)
+                if e.state=='ATTACK':break
+            self.assertEqual(e.attack,attack)
+            if attack in ('thrower','double','volley'):
+                self.assertEqual([o.lane for o in g.objects],e.targets)
