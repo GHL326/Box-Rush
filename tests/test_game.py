@@ -31,3 +31,16 @@ class PlayTests(unittest.TestCase):
             g.command('r')
             self.assertEqual((g.state,g.score,g.hits,g.player.health),('play',0,0,3))
 
+    def test_loads(self):
+        distances=[]
+        for boxes in range(1,6):
+            p=Player(boxes=boxes)
+            for _ in range(36):p.step(STEP,1)
+            distances.append(p.x-400)
+            self.assertNotIn(p.x,LANES)
+            self.assertTrue(p.move(-1,True))
+            self.assertFalse(p.move(1,True))
+            for _ in range(210):p.step(STEP,-1)
+            self.assertEqual(p.x,ROAD_MIN)
+        self.assertEqual(distances,sorted(set(distances),reverse=True))
+
