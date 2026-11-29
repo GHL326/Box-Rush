@@ -66,3 +66,24 @@ def ambience(root, pulse):
         yield pad*(.7+.3*m.cos(TAU*.25*t))+thud
 
 
+def main():
+    OUT.mkdir(exist_ok=True)
+    for name,hz,load in [('engine',48,.67),('engine_rev',72,.79),('engine_coast',34,.51),('engine_boost',92,.81)]:
+        save(name,engine(hz,load))
+    cues = {
+        'select':(.11,'click'), 'crash':(.72,'metal'), 'box_drop':(.32,'wood'),
+        'accelerate':(.38,'air'), 'brake':(.40,'tires'), 'boost':(.76,'air'),
+        'dodge':(.34,'tires'), 'pickup':(.14,'click'), 'repair':(.30,'metal'),
+        'shield':(.29,'air'), 'enemy_spawn':(.52,'air'), 'warning':(.25,'horn'),
+        'boss_warning':(.63,'horn'), 'stage_clear':(.22,'click'), 'victory':(.43,'air'),
+        'game_over':(.41,'wood'),
+    }
+    for seed,(name,(length,kind)) in enumerate(cues.items()):
+        save(name,foley(length,kind,seed))
+    save('enemy_box_hit',foley(.27,'wood',101))
+    save('enemy_metal_hit',foley(.49,'metal',102))
+    save('near_miss',foley(.30,'air',103))
+    for name,hz,pulse in [('menu',50,1),('road',45,1.5),('danger',48,2),('boss_music',40,2.5)]:
+        save(name,ambience(hz,pulse))
+
+
