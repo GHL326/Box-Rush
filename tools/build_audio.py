@@ -31,3 +31,28 @@ def engine(hz, load):
         yield load * (exhaust + rumble) * (.94 + .06 * m.sin(TAU * 8 * t)) + .24 * air
 
 
+def foley(length, kind, seed):
+    rng = random.Random(seed)
+    slow = fast = 0.
+    for i in range(round(length * RATE)):
+        t = i / RATE
+        raw = rng.uniform(-1, 1)
+        slow += .045 * (raw - slow)
+        fast += .38 * (raw - fast)
+        start = min(1., t / .009)
+        if kind in ('metal', 'wood'):
+            ring = (.22*m.sin(TAU*83*t) + .13*m.sin(TAU*137*t))*m.exp(-18*t)
+            rattle = (.6*fast+.31*slow)*m.exp(-6*t)*(0.5 + .5*abs(m.cos(TAU*17*t)))
+            sample = ring + rattle if kind == 'metal' else .55*slow*m.exp(-12*t)+.23*fast*m.exp(-24*t)
+        elif kind in ('tires', 'air'):
+            env = m.sin(m.pi*t/length)**1.6
+            grit = .21*(fast-slow) + .14*slow
+            scrape = .075*m.sin(TAU*(220*t+160*t*t)) if kind=='tires' else 0
+            sample = env*(grit+scrape)
+        elif kind == 'horn':
+            sample = (.23*m.sin(TAU*196*t)+.12*m.sin(TAU*247*t)+.065*m.sin(TAU*392*t))*min(1,(length-t)*12)
+        else:
+            sample = (.22*fast+.11*slow+.04*m.sin(TAU*120*t))*m.exp(-11*t)
+        yield start*sample*min(1, (length-t)*45)
+
+
