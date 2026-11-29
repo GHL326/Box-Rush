@@ -42,3 +42,11 @@ class ExpansionTest(unittest.TestCase):
         g.player.shield=True
         g.damage('barrier')
         self.assertTrue(g.player.cargo_net)
+        self.assertFalse(g.player.shield)
+        g.player.invulnerable=0
+        g.damage('barrier')
+        self.assertEqual((g.player.health,g.player.boxes,g.player.cargo_net),(2,2,False))
+        g.player.invulnerable=0
+        g.damage('box')
+        self.assertTrue(g.first_box)
+        self.assertEqual(g.player.boxes,1)
