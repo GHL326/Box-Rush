@@ -95,3 +95,15 @@ class Encounters(unittest.TestCase):
         self.assertFalse(g.braking)
         self.assertLess(g.player.brake_heat,.3)
 
+    def test_drive_gauges_follow_timers_pause_and_retry(self):
+        g=self.game()
+        g.god=True
+        pl=g.player
+        g.held.add('down')
+        g.update(2.)
+        g.held.add('right')
+        g.command('shift')
+        g.command('space')
+        self.assertEqual((pl.dodge_fill,pl.boost_fill),(0,1))
+        g.update(.75)
+        self.assertAlmostEqual(pl.boost_fill,.5)
