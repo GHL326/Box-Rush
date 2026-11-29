@@ -29,3 +29,13 @@ class RoadImpacts(unittest.TestCase):
                 self.assertEqual(game.debris,[])
                 self.assertEqual((game.events,game.score,game.player.health),([event],0,3))
 
+    def test_oil_items_and_adjacent_lane_stay(self):
+        game=self.driving()
+        enemy=Enemy('boss',0)
+        enemy.y=435
+        game.enemies=[enemy]
+        game.objects=[Object('oil',0,435),Object('cargo',0,435),Object('barrier',1,435)]
+        game.update(.04)
+        self.assertEqual(len(game.objects),3)
+        self.assertEqual(game.debris,[])
+
