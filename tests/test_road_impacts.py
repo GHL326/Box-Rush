@@ -39,3 +39,16 @@ class RoadImpacts(unittest.TestCase):
         self.assertEqual(len(game.objects),3)
         self.assertEqual(game.debris,[])
 
+    def test_dodge_and_near_miss_sound_once(self):
+        game=self.driving()
+        game.held.add('shift')
+        game.command('left')
+        game.command('right')
+        self.assertEqual(game.events,['dodge'])
+        game.update(.25)
+        game.objects=[Object('box',0,180)]
+        game.player.x=302
+        game.update(.5)
+        game.update(.5)
+        self.assertEqual(game.events,['dodge','near_miss'])
+
