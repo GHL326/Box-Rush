@@ -27,3 +27,10 @@ class MenuTests(unittest.TestCase):
         self.assertEqual(g.state,'rules')
         def snapshot():
             return deepcopy((g.total,g.elapsed,g.scroll,g.player,g.objects,vars(g.enemies[0]),g.effects,g.score))
+        before=snapshot()
+        g.update(8)
+        g.command('esc')
+        self.assertEqual((g.state,g.pause_index),('pause',1))
+        g.update(3)
+        self.assertEqual(snapshot(),before)
+        g.command('enter')
