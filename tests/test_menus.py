@@ -59,3 +59,24 @@ class MenuTests(unittest.TestCase):
             if index==2:self.assertEqual((g.state,g.score),('title',0))
             else:self.assertTrue(g.quit_requested)
 
+    def test_breakdown_and_last_box(self):
+        for kind,hp,boxes,cause,sound in (
+            ('barrier',1,4,'wreck','crash'),('barrier',1,1,'wreck','crash'),
+            ('box',3,1,'cargo','box_drop'),('thief',2,1,'cargo','box_drop')):
+            with self.subTest(kind=kind,hp=hp,boxes=boxes):
+                g=self.driving()
+                g.player.health,g.player.boxes=hp,boxes
+                g.events.clear()
+                g.damage(kind)
+                self.assertEqual((g.state,g.death_kind,g.events),('dying',cause,[sound]))
+                settled=(g.score,g.total,g.hits,g.elapsed,g.enemies[0].timer)
+                for key in ('esc','left','r','enter'):g.command(key)
+                self.assertFalse(g.damage('barrier'))
+                g.update(DEATH_SECONDS-.05)
+                self.assertEqual(g.state,'dying')
+                g.update(.1)
+                self.assertEqual((g.score,g.total,g.hits,g.elapsed,g.enemies[0].timer),settled)
+                self.assertEqual((g.state,g.menu_index,g.events),('result',0,[sound,'game_over']))
+                g.update(10)
+                self.assertEqual(g.events.count('game_over'),1)
+
