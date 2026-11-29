@@ -62,3 +62,13 @@ class Audio:
                 self.levels[i] = level
                 Mix_Volume(i, round(self.volume * .64 * level))
 
+    def tick(self, g):
+        now = time.perf_counter()
+        dt, self.last_tick = now - self.last_tick, now
+        silent = g.state in ('pause', 'rules', 'confirm') or self.muted
+        name = ('boss_music' if g.boss else 'road' if g.stage == 1 else 'danger') if g.state == 'play' else 'menu'
+        if silent or g.state == 'dying':
+            name = None
+        if silent and not self.silent:
+            Mix_HaltChannel(-1)
+        warning_live=any(e.kind=='chaser' and e.state in ('WARNING','ATTACK') for e in g.enemies)
