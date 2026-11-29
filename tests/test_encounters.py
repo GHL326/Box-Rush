@@ -81,3 +81,17 @@ class Encounters(unittest.TestCase):
         g.update(STEP)
         self.assertEqual(g.travel,BRAKE)
 
+    def test_brake_pulses_and_boost_priority(self):
+        g=self.game()
+        for _ in range(3):
+            g.held.add('down')
+            g.update(.4)
+            g.held.clear()
+            g.update(.6)
+        self.assertAlmostEqual(g.player.brake_heat,.3)
+        g.command('space')
+        g.held.add('down')
+        g.update(.3)
+        self.assertFalse(g.braking)
+        self.assertLess(g.player.brake_heat,.3)
+
