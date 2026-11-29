@@ -74,3 +74,11 @@ class ExpansionTest(unittest.TestCase):
         self.assertLess(g.player.oil,1)
         g.player.boxes=3
         g.finish(True)
+        score=g.score
+        g.update(2.52)
+        self.assertEqual(g.events.count('delivery_drop'),1)
+        g.update(.65)
+        self.assertEqual(g.events.count('delivery_drop'),3)
+        g.update(2)
+        self.assertEqual((g.state,g.score,g.player.boxes),('result',score,3))
+
