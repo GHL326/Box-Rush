@@ -62,3 +62,14 @@ class PlayTests(unittest.TestCase):
         g.player.step(5)
         self.assertEqual(g.player.factor,1.)
 
+    def test_loss(self):
+        for kind in ('box','barrier'):
+            g=self.start()
+            if kind=='box':g.player.boxes=1
+            else:g.player.health=1
+            g.score=10000
+            g.damage(kind)
+            self.assertEqual(g.state,'dying')
+            g.update(DEATH_SECONDS)
+            self.assertEqual((g.state,g.success),('result',False))
+
