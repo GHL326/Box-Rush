@@ -82,3 +82,19 @@ class ExpansionTest(unittest.TestCase):
         g.update(2)
         self.assertEqual((g.state,g.score,g.player.boxes),('result',score,3))
 
+    def test_same_route_across_frame_rates(self):
+        code=encode(12001,2,5)
+        self.assertEqual(decode(code.lower()),(12001,2,5))
+        with self.assertRaises(ValueError):decode('bad code')
+        states=[]
+        for frame_step in (1,2,4):
+            g=Game()
+            g.route_input=code
+            g.accept_code()
+            sequence=[('right',120),('',240),('left',120),('',840)]
+            for key,ticks in sequence:
+                g.held={key} if key else set()
+                for _ in range(0,ticks,frame_step):g.update(STEP*frame_step)
+            states.append((g.route_code,g.player.x,g.score,g.elapsed,g.objects,g.rng.getstate()))
+        self.assertTrue(all(s==states[0] for s in states))
+
