@@ -82,3 +82,13 @@ class PlayTests(unittest.TestCase):
         g.update(.2)
         self.assertEqual(g.travel,BOOST)
         g.command('space')
+        self.assertLess(g.player.boost_cd,BOOST_CD)
+        g.command('esc')
+        t=g.total
+        g.update(10)
+        self.assertEqual(t,g.total)
+        g.command('esc')
+        self.assertFalse(g.held)
+        g.update(2)
+        self.assertEqual(g.travel,1)
+
