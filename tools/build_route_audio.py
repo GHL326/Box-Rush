@@ -22,3 +22,11 @@ def rev(length, retreat=False):
         yield env*(.36*sin(phase)+.19*sin(2*phase-.7)+.12*sin(3*phase))* (.9+.1*sin(7*phase))
 
 
+def double_horn():
+    for time in range(round(.92*RATE)):
+        t=time/RATE
+        local=t if t<.45 else t-.45
+        env=min(1,local*45,max(0,(.33-local)*22))
+        yield env*(.34*sin(tau*104*local)+.19*sin(tau*138*local)+.065*sin(tau*207*local))
+
+
