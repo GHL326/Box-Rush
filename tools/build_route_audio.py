@@ -44,3 +44,6 @@ def main():
     save('repair_start',clang+rest+list(rev(.56)))
 
 
+if __name__=='__main__':
+    main()
+
