@@ -30,3 +30,17 @@ def double_horn():
         yield env*(.34*sin(tau*104*local)+.19*sin(tau*138*local)+.065*sin(tau*207*local))
 
 
+def main():
+    for name,hz,load in [('engine',48,.67),('engine_rev',72,.79),('engine_coast',34,.51),('engine_boost',92,.81)]:
+        save('tunnel_'+name,filtered_loop(engine(hz,load)))
+    save('chaser_rev',rev(.98))
+    save('chaser_fade',rev(.74,True))
+    save('boss_warning',double_horn())
+    for i,(name,length,kind) in enumerate([('turn_click',.14,'click'),('cargo_latch',.24,'metal'),
+                                          ('delivery_drop',.26,'wood'),('net_snap',.17,'wood')]):
+        save(name,foley(length,kind,205+i))
+    clang=list(foley(.32,'metal',221))
+    rest=[0.]*int(.09*RATE)
+    save('repair_start',clang+rest+list(rev(.56)))
+
+
