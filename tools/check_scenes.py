@@ -33,3 +33,11 @@ def run(folder):
         (folder/(name+'.png')).write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',800,600,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))
         old()
     p.update_canvas=present
+    def draw(tag):
+        nonlocal name
+        name=tag
+        audio.tick(g)
+        view.draw(g)
+        if g.state=='play':assert all(Mix_Playing(i) for i in range(4))
+        if g.state in ('pause','rules'):assert not any(Mix_Playing(i) for i in range(4))
+        if g.state not in ('pause','rules','confirm','dying'):assert Mix_PlayingMusic()
