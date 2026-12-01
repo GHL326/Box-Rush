@@ -24,3 +24,6 @@ def run(folder):
     g=Game(31)
     old=p.update_canvas
     name='title'
+    def present():
+        pixels=ctypes.create_string_buffer(800*600*4)
+        assert p.SDL_RenderReadPixels(backend.renderer,None,p.SDL_PIXELFORMAT_RGBA32,pixels,3200)==0
