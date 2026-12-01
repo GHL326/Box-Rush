@@ -41,3 +41,11 @@ def run(folder):
         if g.state=='play':assert all(Mix_Playing(i) for i in range(4))
         if g.state in ('pause','rules'):assert not any(Mix_Playing(i) for i in range(4))
         if g.state not in ('pause','rules','confirm','dying'):assert Mix_PlayingMusic()
+    def send_key(sym,*types):
+        event=p.SDL_Event()
+        for typ in types:
+            event.type=event.key.type=typ
+            event.key.keysym.sym=sym
+            event.key.repeat=0
+            assert p.SDL_PushEvent(ctypes.byref(event))==1
+        assert handle_events(p.get_events(),g,p,audio)
