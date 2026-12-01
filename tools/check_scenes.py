@@ -12,3 +12,15 @@ from patterns import Object
 from sound import Audio
 from types import SimpleNamespace
 
+def run(folder):
+    folder.mkdir(exist_ok=True,parents=True)
+    p.open_canvas(800,600)
+    p.hide_lattice()
+    backend=importlib.import_module('pico2d.pico2d')
+    assert backend.renderer
+    view=Renderer(False)
+    audio=Audio()
+    assert len(audio.music)==4 and 'chaser_rev' in audio.sfx and 'tunnel_engine' in audio.sfx
+    g=Game(31)
+    old=p.update_canvas
+    name='title'
