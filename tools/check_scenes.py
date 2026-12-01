@@ -29,3 +29,6 @@ def run(folder):
         assert p.SDL_RenderReadPixels(backend.renderer,None,p.SDL_PIXELFORMAT_RGBA32,pixels,3200)==0
         def chunk(k,data):
             return struct.pack('>I',len(data))+k+data+struct.pack('>I',zlib.crc32(k+data))
+        raw=b''.join(b'\0'+pixels.raw[y*3200:(y+1)*3200] for y in range(600))
+        (folder/(name+'.png')).write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',800,600,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))
+        old()
