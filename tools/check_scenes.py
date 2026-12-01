@@ -27,3 +27,5 @@ def run(folder):
     def present():
         pixels=ctypes.create_string_buffer(800*600*4)
         assert p.SDL_RenderReadPixels(backend.renderer,None,p.SDL_PIXELFORMAT_RGBA32,pixels,3200)==0
+        def chunk(k,data):
+            return struct.pack('>I',len(data))+k+data+struct.pack('>I',zlib.crc32(k+data))
