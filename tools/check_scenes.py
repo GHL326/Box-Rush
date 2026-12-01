@@ -163,3 +163,6 @@ def run(folder):
         view.close()
         p.close_canvas()
     print('Scene capture, audio, SDL keyboard and quit checks passed.')
+if __name__=='__main__':run(Path(sys.argv[1]))
+
+
