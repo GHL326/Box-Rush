@@ -29,3 +29,14 @@ def word(text,top,bottom):
         dr.line((0,y,grad.width,y),fill=tuple(round(a*(1-t)+b*t) for a,b in zip(top,bottom)))
     art.paste(grad,(0,0),mask)
     return art.crop(art.getbbox())
+for name,top,bottom in [('box',(255,255,248),(202,217,222)),('rush',(255,213,78),(255,111,26))]:
+    word(name.upper(),top,bottom).save(root/('logo_'+name+'.png'))
+# 메인 화면의 비스듬한 야간 도로 가장자리.
+im=Image.new('RGBA',(800,600))
+d=ImageDraw.Draw(im)
+d.polygon([(0,0),(504,0),(365,600),(0,600)],fill=(11,26,39,246))
+d.polygon([(504,0),(510,0),(371,600),(365,600)],fill=(253,152,48,255))
+for x in range(-700,500,28):
+    d.line((x,600,x+140,0),fill=(31,49,60,255),width=1) if x+140<360 else None
+im.save(root/'title_edge.png')
+
