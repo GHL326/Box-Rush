@@ -26,7 +26,7 @@ Windows에서 run.bat을 실행한다. 이 PC에서는 기존 바탕화면 프�
 - patterns.py가 장애물 7패턴과 시간대별 차선 도달 가능성을 검사한다. 최대 적재량 기준으로 회피 경로를 찾지 못하면 생성이나 공격을 미룬다. enemy.py는 빨간 추격차, 차단 SUV, 약탈 픽업, 투척 화물차, 네 패턴의 최종 보스를 담당한다.
 - 일반 도로, 공사 구간, 최종 추격 구간은 도로 구조를 공유한다. 차선 경고, 방향지시등, 약탈 게이지, 보스 경고, 잔상, 보호막과 한국어 HUD가 게임 상태를 반영한다.
 - 기존 PNG 8개를 유지했다. 신규 PNG 17개는 enemy_chaser, enemy_blocker, enemy_thief, enemy_thrower, boss_truck, civilian_car, oil, item_cargo, item_repair, item_shield, item_lightweight, impact, boost, smoke, shield_effect, speed_line, warning_arrow이다. 차량은 제공 견본을 참조해 생성한 시트에서 분리했고 아이템과 효과는 제공 견본의 개별 도안에서 추출·가공했다. Pillow가 있는 개발 환경에서 python tools/build_art.py tools/vehicle_atlas.png 로 다시 만들 수 있다.
-- sound.py와 resources/audio 폴더에 WAV가 있다. 효과음은 select, engine, crash, box_drop, accelerate, brake, boost, dodge, pickup, repair, shield, enemy_spawn, warning, boss_warning, stage_clear, victory, game_over이다. 배경 음악은 menu, road, danger, boss_music이다. 모두 tools/build_audio.py에서 합성했다.
+- sound.py는 resources/audio 폴더의 WAV를 재생한다. 타이틀, 일반 도로, 터널 이후 구간, 보스 추격에 각각 다른 배경 음악이 나온다. 음악은 NumPy가 설치된 환경에서 tools/build_music.py로, 차량·환경 효과음은 tools/build_audio.py와 tools/build_route_audio.py로 다시 만들 수 있다.
 - 최초 밸런스에서 적 경고 시간을 1.45초로 정했다. 무거운 차량도 경고를 인식하고 차선을 바꿀 시간을 주기 위해서다. 보스 이중 차단은 투척 후에도 2차선 이동 여유를 계산한다. 점수 등급, 가속 보너스, 아이템 빈도와 음량은 config.py에서 변경할 수 있다. 패턴별 배치와 적 움직임은 patterns.py와 enemy.py에서 조정한다.
 
 ## 테스트 모드

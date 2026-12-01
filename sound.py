@@ -3,7 +3,7 @@ from pathlib import Path
 import time
 
 import pico2d as p
-from sdl2.sdlmixer import Mix_HaltChannel, Mix_PlayChannel, Mix_ReserveChannels, Mix_Volume
+from sdl2.sdlmixer import Mix_FadeInMusic, Mix_HaltChannel, Mix_PlayChannel, Mix_ReserveChannels, Mix_Volume
 
 from config import ACCEL, BOOST, MUSIC_VOLUME, SFX_VOLUME
 
@@ -80,14 +80,17 @@ class Audio:
             self.warning_channel=-1
         self.silent = silent
         self.update_engine(g, dt, silent)
+        volume = round(self.bgm * (.58 if g.state == 'play' else .75))
         if name != self.track:
             if self.track in self.music:
                 self.music[self.track].stop()
             self.track = name
             if name in self.music:
-                self.music[name].repeat_play()
+                track = self.music[name]
+                track.set_volume(volume)
+                Mix_FadeInMusic(track.music, -1, 240)
         if name in self.music:
-            self.music[name].set_volume(round(self.bgm * (.37 if g.state == 'play' else .7)))
+            self.music[name].set_volume(volume)
         if not silent:
             for key in dict.fromkeys(g.events):
                 if key in self.sfx and key not in ENGINE_LOOPS:

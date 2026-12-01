@@ -56,16 +56,6 @@ def foley(length, kind, seed):
         yield start*sample*min(1, (length-t)*45)
 
 
-def ambience(root, pulse):
-    # Low, restrained underscore leaves space for tires and engine.
-    for i in range(8 * RATE):
-        t = i / RATE
-        pad = .10*m.sin(TAU*root*t + .22*m.sin(TAU*.25*t)) + .058*m.sin(TAU*(root+15)*t)
-        beat = (t*pulse) % 1
-        thud = .20*m.sin(TAU*45*t)*m.exp(-8*beat)*min(1,beat*35)
-        yield pad*(.7+.3*m.cos(TAU*.25*t))+thud
-
-
 def main():
     OUT.mkdir(exist_ok=True)
     for name,hz,load in [('engine',48,.67),('engine_rev',72,.79),('engine_coast',34,.51),('engine_boost',92,.81)]:
@@ -83,8 +73,6 @@ def main():
     save('enemy_box_hit',foley(.27,'wood',101))
     save('enemy_metal_hit',foley(.49,'metal',102))
     save('near_miss',foley(.30,'air',103))
-    for name,hz,pulse in [('menu',50,1),('road',45,1.5),('danger',48,2),('boss_music',40,2.5)]:
-        save(name,ambience(hz,pulse))
 
 
 if __name__=='__main__':

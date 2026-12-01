@@ -28,7 +28,7 @@ ENEMIES = ('chaser','blocker','thief','thrower')
 BOSS_PATTERNS = ('charge','double','volley','pursuit')
 SCORES = dict(box=100,avoid=10,enemy=50,near=20,clean=200,boss=300,hit=-30,accel=3)
 GRADES = ((2600,'S'),(2000,'A'),(1400,'B'),(700,'C'),(0,'D'))
-MUSIC_VOLUME, SFX_VOLUME, SHAKE = 28, 60, 4
+MUSIC_VOLUME, SFX_VOLUME, SHAKE = 40, 60, 4
 
 
 # 실패 연출 전용 시간. 실제 주행 시간과 분리한다.
