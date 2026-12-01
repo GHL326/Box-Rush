@@ -49,3 +49,5 @@ def run(folder):
             event.key.repeat=0
             assert p.SDL_PushEvent(ctypes.byref(event))==1
         assert handle_events(p.get_events(),g,p,audio)
+    def key(sym):
+        send_key(sym,p.SDL_KEYDOWN,p.SDL_KEYUP)
