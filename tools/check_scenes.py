@@ -32,3 +32,4 @@ def run(folder):
         raw=b''.join(b'\0'+pixels.raw[y*3200:(y+1)*3200] for y in range(600))
         (folder/(name+'.png')).write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',800,600,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b''))
         old()
+    p.update_canvas=present
